@@ -513,7 +513,35 @@
       refreshLockBadge();
     } catch (e) {
       document.getElementById('connStatus').innerHTML = '⚠️ Помилка мережі';
-      document.getElementById('dayContent').innerHTML = `<div style="color:#f87171; padding:12px;">${e.message}</div>`; } finally { btn.classList.remove('spinning'); } }  function classifyColor(hex) { const h = (hex \vert{}\vert{} '').replace('#', '').toLowerCase(); if (!h \vert{}\vert{} h === 'ffffff' \vert{}\vert{} h === 'f8f9fa') return 'none'; const r = parseInt(h.slice(0,2), 16), g = parseInt(h.slice(2,4), 16), b = parseInt(h.slice(4,6), 16); if (r - g > 40 && r - b > 40) return 'red'; if (g - r > 15 && g - b > 15) return 'green'; if (b - r > 20) return 'blue'; if (r - b > 15) return 'beige'; return 'none'; }  function parseShift(val, bg) { const v = (val \vert{}\vert{} '').trim().toUpperCase(); const color = classifyColor(bg); const num = parseInt(v, 10);  if (v === 'Л') return { title: '🏥 Лікарняний', sub: 'Весь день', short: 'Л', cls: 'st-vac' }; if (v === 'В') { return color === 'red' ? { title: '🔴 Вихідний', sub: 'За графіком', short: 'В', cls: 'st-off' } : { title: '🏖 Відпустка', sub: 'Оплачувана', short: 'В', cls: 'st-vac' }; } if (color === 'red') return { title: '🔴 Вихідний', sub: num ? `${num} год.` : 'За графіком', short: v || 'В', cls: 'st-off' };
+      document.getElementById('dayContent').innerHTML = `<div style="color:#f87171; padding:12px;">${e.message}</div>`;
+    } finally {
+      btn.classList.remove('spinning');
+    }
+  }
+
+  function classifyColor(hex) {
+    const h = (hex || '').replace('#', '').toLowerCase();
+    if (!h || h === 'ffffff' || h === 'f8f9fa') return 'none';
+    const r = parseInt(h.slice(0,2), 16), g = parseInt(h.slice(2,4), 16), b = parseInt(h.slice(4,6), 16);
+    if (r - g > 40 && r - b > 40) return 'red';
+    if (g - r > 15 && g - b > 15) return 'green';
+    if (b - r > 20) return 'blue';
+    if (r - b > 15) return 'beige';
+    return 'none';
+  }
+
+  function parseShift(val, bg) {
+    const v = (val || '').trim().toUpperCase();
+    const color = classifyColor(bg);
+    const num = parseInt(v, 10);
+
+    if (v === 'Л') return { title: '🏥 Лікарняний', sub: 'Весь день', short: 'Л', cls: 'st-vac' };
+    if (v === 'В') {
+      return color === 'red'
+        ? { title: '🔴 Вихідний', sub: 'За графіком', short: 'В', cls: 'st-off' }
+        : { title: '🏖 Відпустка', sub: 'Оплачувана', short: 'В', cls: 'st-vac' };
+    }
+    if (color === 'red') return { title: '🔴 Вихідний', sub: num ? `${num} год.` : 'За графіком', short: v || 'В', cls: 'st-off' };
     if (color === 'blue') {
       const start = !isNaN(num) ? Math.max(10, 21 - (num + 1)) : 11;
       return { title: `🔵 ${start}:00–21:00`, sub: num ? `2 зміна • ${num} год.` : '2 зміна', short: v || '2з', cls: 'st-2' };
@@ -523,7 +551,9 @@
       return { title: `🟡 10:00–${end}:00`, sub: num ? `1 зміна • ${num} год.` : '1 зміна', short: v || '1з', cls: 'st-1' };
     }
     if (color === 'green') {
-      return { title: '🟢 10:00–21:00', sub: num ? `Повна • ${num} год.` : 'Повна зміна', short: v \vert{}\vert{} 'П', cls: 'st-full' }; } return { title: v ? `🟢 ${v} год.` : '⚪ Не вказано', sub: 'Без позначки', short: v || '—', cls: 'st-empty' };
+      return { title: '🟢 10:00–21:00', sub: num ? `Повна • ${num} год.` : 'Повна зміна', short: v || 'П', cls: 'st-full' };
+    }
+    return { title: v ? `🟢 ${v} год.` : '⚪ Не вказано', sub: 'Без позначки', short: v || '—', cls: 'st-empty' };
   }
 
   function renderDays() {
@@ -574,7 +604,7 @@
       if (!name) continue;
       const st = parseShift(values[r][currentDayCol], backgrounds[r][currentDayCol]);
       const initials = name.slice(0, 2).toUpperCase();
-      html += `<div class="staff-item" onclick="onCellTap(${r},${currentDayCol})">
+      html += `<div class="staff-item" onclick="onCellTap(${r}, ${currentDayCol})">
         <div class="staff-left">
           <div class="avatar">${initials}</div>
           <div>
@@ -595,7 +625,14 @@
     const { values, backgrounds } = dataStore;
     let html = '<table><thead><tr><th>Працівник</th>';
     for (let c = 4; c <= 34; c++) {
-      if (values[4][c]) html += `<th>${values[4][c]}<br><span style="color:var(--text-secondary);font-weight:400;">${values[5][c]}</span></th>`; } html += '</tr></thead><tbody>';  for (let r = 6; r <= 9; r++) { const name = values[r][1]; if (!name) continue; html += `<tr><td>${name}</td>`;
+      if (values[4][c]) html += `<th>${values[4][c]}<br><span style="color:var(--text-secondary);font-weight:400;">${values[5][c]}</span></th>`;
+    }
+    html += '</tr></thead><tbody>';
+
+    for (let r = 6; r <= 9; r++) {
+      const name = values[r][1];
+      if (!name) continue;
+      html += `<tr><td>${name}</td>`;
       for (let c = 4; c <= 34; c++) {
         if (!values[4][c]) continue;
         const st = parseShift(values[r][c], backgrounds[r][c]);
@@ -631,4 +668,181 @@
             <span class="shift-pill ${badgeCls}" style="display:inline-block; padding:3px 8px; margin-top:4px;">${over > 0 ? '+' + over : over} год.</span>
           </div>
         </div>
-        <div class="progress-bg"><div class="progress-fill
+        <div class="progress-bg"><div class="progress-fill" style="width:${pct}%"></div></div>
+      </div>`;
+    }
+    document.getElementById('totalsWrapper').innerHTML = html;
+  }
+
+  // --- NAVIGATION & AUTH ---
+  function openTab(id, btn) {
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('view-' + id).classList.add('active');
+    if (btn) btn.classList.add('active');
+  }
+
+  function guardSettingsTab(btn) {
+    if (adminPin) {
+      openTab('settings', btn);
+    } else {
+      postAuthCallback = () => openTab('settings', btn);
+      promptPin('Введи PIN-код адміністратора для доступу до налаштувань.');
+    }
+  }
+
+  function onCellTap(rowIdx, colIdx) {
+    if (adminPin) {
+      openCellEditor(rowIdx, colIdx);
+    } else {
+      postAuthCallback = () => openCellEditor(rowIdx, colIdx);
+      promptPin('Введи PIN-код, щоб редагувати зміни.');
+    }
+  }
+
+  function promptPin(text) {
+    document.getElementById('pinSubtitle').textContent = text;
+    document.getElementById('pinCodeInput').value = '';
+    document.getElementById('pinErrBox').style.display = 'none';
+    document.getElementById('pinSheet').classList.add('open');
+    setTimeout(() => document.getElementById('pinCodeInput').focus(), 120);
+  }
+
+  async function verifyAdminPin() {
+    const val = document.getElementById('pinCodeInput').value.trim();
+    const err = document.getElementById('pinErrBox');
+    const btn = document.getElementById('verifyPinBtn');
+    if (!val) return;
+
+    btn.disabled = true;
+    btn.textContent = 'Перевірка...';
+    err.style.display = 'none';
+
+    try {
+      const res = await postToScript({ webAction: 'verifyPin', pin: val });
+      if (res.ok) {
+        adminPin = val;
+        sessionStorage.setItem('ses_verified_pin', val);
+        refreshLockBadge();
+        closeSheet('pinSheet');
+        if (postAuthCallback) { const cb = postAuthCallback; postAuthCallback = null; cb(); }
+      } else {
+        err.textContent = res.error || 'Невірний PIN-код';
+        err.style.display = 'block';
+      }
+    } catch (e) {
+      err.textContent = 'Помилка з’єднання із сервером';
+      err.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Підтвердити PIN';
+    }
+  }
+
+  function lockSession() {
+    adminPin = '';
+    sessionStorage.removeItem('ses_verified_pin');
+    refreshLockBadge();
+    openTab('today', document.querySelector('.nav-btn'));
+  }
+
+  // --- CELL EDITOR ---
+  function openCellEditor(rowIdx, colIdx) {
+    const name = dataStore.values[rowIdx][1];
+    const day = dataStore.values[4][colIdx];
+    const dow = dataStore.values[5][colIdx];
+    const curVal = dataStore.values[rowIdx][colIdx];
+    const curBg = dataStore.backgrounds[rowIdx][colIdx];
+
+    activeEdit = { row: rowIdx + 1, col: colIdx + 1, bg: curBg || '#ffffff' };
+    document.getElementById('editSheetTitle').textContent = `${name} • ${day} (${dow})`;
+    document.getElementById('editSheetSub').textContent = `Поточне значення: "${curVal || 'порожньо'}"`;
+    document.getElementById('cellValueInput').value = curVal;
+
+    const box = document.getElementById('presetContainer');
+    box.innerHTML = '';
+    SHIFT_PRESETS.forEach(p => {
+      const item = document.createElement('button');
+      item.className = 'preset-card';
+      item.textContent = p.label;
+      item.onclick = () => {
+        document.querySelectorAll('.preset-card').forEach(x => x.classList.remove('active'));
+        item.classList.add('active');
+        document.getElementById('cellValueInput').value = p.val;
+        activeEdit.bg = p.bg;
+      };
+      box.appendChild(item);
+    });
+
+    document.getElementById('editSheet').classList.add('open');
+  }
+
+  async function commitCellEdit() {
+    const btn = document.getElementById('saveCellButton');
+    const val = document.getElementById('cellValueInput').value.trim();
+    btn.disabled = true;
+    btn.textContent = 'Збереження в таблицю...';
+
+    try {
+      const res = await postToScript({
+        webAction: 'updateCell',
+        pin: adminPin,
+        row: activeEdit.row,
+        col: activeEdit.col,
+        value: val,
+        bgColor: activeEdit.bg
+      });
+      if (!res.ok) {
+        alert(res.error || 'Помилка збереження');
+        if (res.error && res.error.includes('PIN')) lockSession();
+      } else {
+        closeSheet('editSheet');
+        await loadData();
+      }
+    } catch (e) {
+      alert('Не вдалося зберегти зміни');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Зберегти в таблицю';
+    }
+  }
+
+  // --- SETTINGS ---
+  function fillSheetDropdown(list, current) {
+    const sel = document.getElementById('sheetSelector');
+    sel.innerHTML = '';
+    (list || []).forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s;
+      opt.textContent = s;
+      if (s === current) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
+
+  async function updateActiveSheet() {
+    const sheetName = document.getElementById('sheetSelector').value;
+    const res = await postToScript({ webAction: 'setSheet', pin: adminPin, sheetName });
+    alert(res.message || res.error);
+    if (res.ok) await loadData();
+  }
+
+  async function updateAdminPin() {
+    const newPin = document.getElementById('newPinField').value.trim();
+    const res = await postToScript({ webAction: 'changePin', pin: adminPin, newPin });
+    alert(res.message || res.error);
+    if (res.ok) {
+      adminPin = newPin;
+      sessionStorage.setItem('ses_verified_pin', newPin);
+      document.getElementById('newPinField').value = '';
+    }
+  }
+
+  function closeSheet(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  loadData();
+</script>
+</body>
+</html>
