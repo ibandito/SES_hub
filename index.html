@@ -10,652 +10,625 @@
   <style>
     :root {
       --bg: #000000;
-      --surface: #121215;
-      --surface-2: #1c1c21;
-      --border: #2a2a32;
-      --text: #f5f5f7;
-      --muted: #8e8e93;
-      --accent: #3b82f6;
-      --accent-soft: rgba(59, 130, 246, 0.16);
-      --green: #22c55e;
-      --yellow: #eab308;
-      --red: #ef4444;
-      --purple: #a855f7;
-      --radius: 20px;
+      --card: #141417;
+      --card-elevated: #1e1e24;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #ffffff;
+      --text-secondary: #8e8e93;
+      --samsung-blue: #0381fe;
+      --samsung-blue-glow: rgba(3, 129, 254, 0.25);
+      --shift-1: #f59e0b;
+      --shift-1-bg: rgba(245, 158, 11, 0.14);
+      --shift-2: #3b82f6;
+      --shift-2-bg: rgba(59, 130, 246, 0.14);
+      --shift-full: #10b981;
+      --shift-full-bg: rgba(16, 185, 129, 0.14);
+      --shift-off: #ef4444;
+      --shift-off-bg: rgba(239, 68, 68, 0.14);
+      --shift-vac: #a855f7;
+      --shift-vac-bg: rgba(168, 85, 247, 0.14);
+      --radius-lg: 24px;
+      --radius-md: 16px;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "SamsungOne", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
       color: var(--text);
-      padding-bottom: 84px;
+      padding-bottom: 92px;
+      line-height: 1.4;
     }
 
-    header {
+    /* One UI Header */
+    .app-header {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: rgba(0, 0, 0, 0.85);
-      backdrop-filter: blur(14px);
-      padding: 16px 18px 12px;
+      z-index: 30;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 16px 20px 14px;
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    .title-wrap h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
-    .title-wrap p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
-    .refresh-btn {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 14px;
-      padding: 8px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .container { padding: 14px 16px; max-width: 600px; margin: 0 auto; }
-    .tab-pane { display: none; }
-    .tab-pane.active { display: block; }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 12px;
-    }
-
-    .day-switcher {
+    .brand-row {
       display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
-    .chip {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 8px 14px;
-      border-radius: 14px;
-      font-size: 13px;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .chip.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    .emp-row {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
+      gap: 10px;
     }
-    .emp-row:last-child { border-bottom: none; padding-bottom: 0; }
-    .emp-row:first-child { padding-top: 0; }
-    .emp-name { font-size: 16px; font-weight: 600; }
-    .emp-role { font-size: 12px; color: var(--muted); margin-top: 2px; }
-
-    .badge {
-      padding: 6px 10px;
-      border-radius: 12px;
-      font-size: 12px;
+    .ses-badge {
+      background: rgba(3, 129, 254, 0.18);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      letter-spacing: 0.5px;
+    }
+    .app-title {
+      font-size: 21px;
       font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.4px;
+    }
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .status-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.25);
     }
-    .b-blue { background: rgba(59, 130, 246, 0.18); color: #60a5fa; border: 1px solid rgba(59,130,246,0.35); }
-    .b-beige { background: rgba(234, 179, 8, 0.18); color: #facc15; border: 1px solid rgba(234,179,8,0.35); }
-    .b-green { background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(34,197,94,0.35); }
-    .b-red { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
-    .b-purple { background: rgba(168, 85, 247, 0.18); color: #c084fc; border: 1px solid rgba(168,85,247,0.35); }
-    .b-gray { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+    .sheet-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--card-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+    .sync-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .sync-btn:active { transform: scale(0.92); }
+    .spinning { animation: spin 0.8s linear infinite; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
 
-    .grid-wrap { overflow-x: auto; }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .tab-view { display: none; animation: fadeIn 0.2s ease; }
+    .tab-view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Horizontal Day Scroller */
+    .day-scroller {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .day-scroller::-webkit-scrollbar { display: none; }
+    .day-chip {
+      flex: 0 0 auto;
+      min-width: 54px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .day-chip .num { display: block; font-size: 16px; font-weight: 700; color: var(--text); }
+    .day-chip .dow { display: block; font-size: 11px; margin-top: 2px; text-transform: uppercase; }
+    .day-chip.active {
+      background: var(--samsung-blue);
+      border-color: var(--samsung-blue);
+      box-shadow: 0 4px 16px var(--samsung-blue-glow);
+    }
+    .day-chip.active .num, .day-chip.active .dow { color: #ffffff; }
+
+    /* One UI Cards */
+    .oneui-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .card-title { font-size: 17px; font-weight: 700; margin: 0; }
+    .note-banner {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      color: #fbbf24;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Employee Shift Card */
+    .staff-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px;
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+    .staff-item:last-child { margin-bottom: 0; }
+    .staff-item:active { transform: scale(0.985); }
+    .staff-left { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #27272f, #18181d);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      color: #60a5fa;
+    }
+    .staff-name { font-size: 16px; font-weight: 600; }
+    .staff-role { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+    .shift-pill {
+      padding: 7px 12px;
+      border-radius: 13px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: right;
+    }
+    .st-1 { background: var(--shift-1-bg); color: var(--shift-1); border: 1px solid rgba(245,158,11,0.3); }
+    .st-2 { background: var(--shift-2-bg); color: var(--shift-2); border: 1px solid rgba(59,130,246,0.3); }
+    .st-full { background: var(--shift-full-bg); color: var(--shift-full); border: 1px solid rgba(16,185,129,0.3); }
+    .st-off { background: var(--shift-off-bg); color: var(--shift-off); border: 1px solid rgba(239,68,68,0.3); }
+    .st-vac { background: var(--shift-vac-bg); color: var(--shift-vac); border: 1px solid rgba(168,85,247,0.3); }
+    .st-empty { background: rgba(255,255,255,0.04); color: var(--text-secondary); border: 1px solid var(--border); }
+
+    /* Table Grid */
+    .table-scroll { overflow-x: auto; border-radius: 16px; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { padding: 10px 6px; text-align: center; border-bottom: 1px solid var(--border); }
+    th, td { padding: 10px 5px; text-align: center; border-bottom: 1px solid var(--border); }
     th:first-child, td:first-child {
-      position: sticky; left: 0; background: var(--surface); text-align: left;
-      font-weight: 600; z-index: 2; padding-left: 4px; min-width: 78px;
+      position: sticky; left: 0; background: var(--card); text-align: left;
+      font-weight: 700; z-index: 5; padding-left: 8px; min-width: 84px;
+      border-right: 1px solid var(--border);
     }
-    .cell-btn {
-      width: 34px; height: 32px; border-radius: 10px; border: 1px solid transparent;
-      font-weight: 700; font-size: 11px; cursor: pointer; display: inline-flex;
-      align-items: center; justify-content: center;
+    .grid-cell {
+      width: 34px; height: 34px; border-radius: 11px; font-weight: 700; font-size: 12px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
     }
 
-    .nav-bar {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(18, 18, 21, 0.94);
-      backdrop-filter: blur(16px);
-      border-top: 1px solid var(--border);
-      display: flex; justify-content: space-around;
-      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
-      z-index: 30;
+    /* Totals */
+    .progress-bg {
+      height: 8px; background: rgba(255,255,255,0.08); border-radius: 99px;
+      overflow: hidden; margin-top: 10px;
     }
-    .nav-item {
-      background: none; border: none; color: var(--muted);
+    .progress-fill {
+      height: 100%; background: var(--samsung-blue); border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    /* Bottom Floating Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 12px;
+      left: 16px;
+      right: 16px;
+      max-width: 568px;
+      margin: 0 auto;
+      background: rgba(28, 28, 34, 0.9);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 26px;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px;
+      z-index: 40;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--text-secondary);
       display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 11px; font-weight: 600; cursor: pointer; padding: 4px 10px;
+      font-size: 11px; font-weight: 600; cursor: pointer; padding: 6px 12px;
+      border-radius: 18px; transition: all 0.15s;
     }
-    .nav-item.active { color: var(--accent); }
-    .nav-icon { font-size: 19px; }
+    .nav-btn.active {
+      background: rgba(3, 129, 254, 0.16);
+      color: #38bdf8;
+    }
+    .nav-btn svg { width: 20px; height: 20px; }
 
-    /* Modal / Bottom Sheet */
-    .modal-backdrop {
+    /* Bottom Sheets */
+    .sheet-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.75);
-      display: none; align-items: flex-end; justify-content: center; z-index: 50;
+      backdrop-filter: blur(6px);
+      display: none; align-items: flex-end; justify-content: center; z-index: 60;
     }
-    .modal-backdrop.open { display: flex; }
-    .sheet {
-      background: var(--surface); border-top: 1px solid var(--border);
-      border-radius: 26px 26px 0 0; width: 100%; max-width: 600px;
-      padding: 20px 18px 28px; animation: slideUp 0.2s ease-out;
+    .sheet-overlay.open { display: flex; }
+    .bottom-sheet {
+      background: #18181d; border-top: 1px solid rgba(255,255,255,0.12);
+      border-radius: 28px 28px 0 0; width: 100%; max-width: 600px;
+      padding: 14px 20px 30px; animation: sheetUp 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
-    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-    .sheet h3 { margin: 0 0 6px; font-size: 18px; }
-    .sheet p { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
-
-    .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
-    .preset-btn {
-      padding: 12px; border-radius: 14px; border: 1px solid var(--border);
-      background: var(--surface-2); color: var(--text); font-weight: 600; font-size: 13px;
+    @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .drag-handle {
+      width: 38px; height: 4px; background: rgba(255,255,255,0.2);
+      border-radius: 99px; margin: 0 auto 16px;
+    }
+    .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 14px 0; }
+    .preset-card {
+      padding: 12px; border-radius: 16px; border: 1px solid var(--border);
+      background: var(--card-elevated); color: var(--text); font-size: 13px; font-weight: 600;
       text-align: left; cursor: pointer;
     }
-    .preset-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .preset-card.active { border-color: var(--samsung-blue); background: rgba(3, 129, 254, 0.15); }
 
-    input, select {
-      width: 100%; padding: 12px 14px; border-radius: 14px;
-      background: var(--surface-2); border: 1px solid var(--border);
+    .input-field {
+      width: 100%; padding: 14px 16px; border-radius: 16px;
+      background: var(--card-elevated); border: 1px solid var(--border);
       color: var(--text); font-size: 15px; margin-bottom: 12px; outline: none;
     }
-    .btn-primary {
-      width: 100%; padding: 14px; border-radius: 16px; border: none;
-      background: var(--accent); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
+    .input-field:focus { border-color: var(--samsung-blue); }
+    .btn-main {
+      width: 100%; padding: 15px; border-radius: 18px; border: none;
+      background: var(--samsung-blue); color: #fff; font-size: 15px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 4px 16px var(--samsung-blue-glow);
     }
-    .btn-secondary {
-      width: 100%; padding: 12px; border-radius: 16px; border: 1px solid var(--border);
-      background: var(--surface-2); color: var(--text); font-size: 14px; font-weight: 600;
+    .btn-ghost {
+      width: 100%; padding: 13px; border-radius: 18px; border: 1px solid var(--border);
+      background: transparent; color: var(--text-secondary); font-size: 14px; font-weight: 600;
       cursor: pointer; margin-top: 8px;
-    }
-    .lock-banner {
-      display: flex; align-items: center; gap: 10px;
-      background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.3);
-      padding: 12px 14px; border-radius: 16px; margin-bottom: 14px; font-size: 13px;
     }
   </style>
 </head>
 <body>
 
-<header>
-  <div class="title-wrap">
-    <h1>SES Графік змін</h1>
-    <p id="sheetSubtitle">Завантаження таблиці...</p>
+<header class="app-header">
+  <div>
+    <div class="brand-row">
+      <span class="ses-badge">SES</span>
+      <h1 class="app-title">Графік змін</h1>
+    </div>
+    <div class="status-row">
+      <span class="status-pill" id="connStatus"><span class="status-dot"></span>Онлайн</span>
+      <span class="sheet-pill" id="activeSheetBadge">Аркуш1</span>
+    </div>
   </div>
-  <button class="refresh-btn" onclick="loadSchedule()">↻ Оновити</button>
+  <button class="sync-btn" id="syncBtn" onclick="loadData()" title="Оновити">↻</button>
 </header>
 
 <div class="container">
-  <!-- ВКЛАДКА 1: СЬОГОДНІ / ПО ДНЯХ -->
-  <div id="tab-today" class="tab-pane active">
-    <div class="day-switcher" id="dayChips"></div>
-    <div class="card" id="dayCard">
-      <p style="color:var(--muted); text-align:center;">Завантаження змін...</p>
+  <!-- 1. ПО ДНЯХ -->
+  <div id="view-today" class="tab-view active">
+    <div class="day-scroller" id="dayScroller"></div>
+    <div class="oneui-card" id="dayContent">
+      <div style="text-align:center; color:var(--text-secondary); padding:20px;">Завантаження графіка...</div>
     </div>
   </div>
 
-  <!-- ВКЛАДКА 2: ТАБЕЛЬ -->
-  <div id="tab-grid" class="tab-pane">
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <span style="font-size:13px; color:var(--muted);">Натисни на клітинку для редагування</span>
-        <span id="lockBadge" style="font-size:12px; font-weight:700; color:var(--yellow);">🔒 Заблоковано</span>
+  <!-- 2. ТАБЕЛЬ -->
+  <div id="view-grid" class="tab-view">
+    <div class="oneui-card">
+      <div class="card-header">
+        <h2 class="card-title">Повний табель</h2>
+        <span id="adminLockIndicator" style="font-size:12px; font-weight:700; color:#fbbf24;">🔒 Тільки перегляд</span>
       </div>
-      <div class="grid-wrap" id="tableContainer"></div>
+      <div class="table-scroll" id="gridWrapper"></div>
     </div>
   </div>
 
-  <!-- ВКЛАДКА 3: ПІДСУМКИ -->
-  <div id="tab-totals" class="tab-pane">
-    <div class="card" id="totalsCard"></div>
+  <!-- 3. ПІДСУМКИ -->
+  <div id="view-totals" class="tab-view">
+    <div id="totalsWrapper"></div>
   </div>
 
-  <!-- ВКЛАДКА 4: НАЛАШТУВАННЯ (Тільки після серверної перевірки PIN) -->
-  <div id="tab-settings" class="tab-pane">
-    <div class="lock-banner">
-      <span>🛡️</span>
-      <div><b>Режим адміністратора активний.</b><br>Захист підтверджено на сервері Google.</div>
+  <!-- 4. НАЛАШТУВАННЯ (Серверний захист PIN) -->
+  <div id="view-settings" class="tab-view">
+    <div class="oneui-card" style="border-color: rgba(16, 185, 129, 0.35);">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div style="font-size:24px;">🛡️</div>
+        <div>
+          <div style="font-weight:700; font-size:15px;">Доступ адміністратора підтверджено</div>
+          <div style="font-size:12px; color:var(--text-secondary);">Редагування клітинок та зміна аркуша активні</div>
+        </div>
+      </div>
     </div>
 
-    <div class="card">
-      <h3 style="margin:0 0 10px; font-size:16px;">Активний аркуш (Місяць)</h3>
-      <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">Обери аркуш таблиці для відображення у боті та веб-апці:</p>
-      <select id="sheetSelect"></select>
-      <button class="btn-primary" onclick="saveActiveSheet()">Зберегти аркуш</button>
+    <div class="oneui-card">
+      <h3 class="card-title" style="margin-bottom:6px;">Робочий аркуш таблиці</h3>
+      <p style="font-size:13px; color:var(--text-secondary); margin:0 0 12px;">Перемикання місяця одночасно для веб-апки та Telegram-бота:</p>
+      <select class="input-field" id="sheetSelector"></select>
+      <button class="btn-main" onclick="updateActiveSheet()">Зберегти аркуш</button>
     </div>
 
-    <div class="card">
-      <h3 style="margin:0 0 10px; font-size:16px;">Зміна PIN-коду адміністратора</h3>
-      <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">PIN-код зберігається тільки на сервері Google та не може бути вимкнений.</p>
-      <input type="password" id="newPinInput" inputmode="numeric" maxlength="6" placeholder="Новий PIN (4–6 цифр)" />
-      <button class="btn-primary" onclick="changeAdminPin()">Оновити PIN-код</button>
+    <div class="oneui-card">
+      <h3 class="card-title" style="margin-bottom:6px;">Змінити PIN-код</h3>
+      <p style="font-size:13px; color:var(--text-secondary); margin:0 0 12px;">Новий код зберігається у захищеному сховищі Google:</p>
+      <input type="password" inputmode="numeric" maxlength="6" class="input-field" id="newPinField" placeholder="Новий PIN (4–6 цифр)" />
+      <button class="btn-main" onclick="updateAdminPin()">Оновити PIN-код</button>
     </div>
 
-    <button class="btn-secondary" onclick="lockAdminSession()">🔒 Заблокувати сесію зараз</button>
+    <button class="btn-ghost" onclick="lockSession()">🔒 Заблокувати доступ зараз</button>
   </div>
 </div>
 
-<!-- НИЖНЯ НАВІГАЦІЯ -->
-<nav class="nav-bar">
-  <button class="nav-item active" onclick="switchTab('today', this)">
-    <span class="nav-icon">📅</span><span>По днях</span>
+<!-- FLOATING ONE UI BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="openTab('today', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="4"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <span>Зміни</span>
   </button>
-  <button class="nav-item" onclick="switchTab('grid', this)">
-    <span class="nav-icon">📋</span><span>Табель</span>
+  <button class="nav-btn" onclick="openTab('grid', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+    <span>Табель</span>
   </button>
-  <button class="nav-item" onclick="switchTab('totals', this)">
-    <span class="nav-icon">📊</span><span>Підсумки</span>
+  <button class="nav-btn" onclick="openTab('totals', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    <span>Години</span>
   </button>
-  <button class="nav-item" onclick="requestSettingsTab(this)">
-    <span class="nav-icon">⚙️</span><span>Налаштування</span>
+  <button class="nav-btn" onclick="guardSettingsTab(this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span>Налашт.</span>
   </button>
 </nav>
 
-<!-- МОДАЛЬНЕ ВІКНО ПЕРЕВІРКИ PIN -->
-<div class="modal-backdrop" id="pinModal">
-  <div class="sheet">
-    <h3>🔒 Доступ адміністратора</h3>
-    <p id="pinModalDesc">Введи PIN-код, щоб відкрити налаштування або редагувати графік.</p>
-    <input type="password" id="pinInput" inputmode="numeric" maxlength="6" placeholder="••••" style="text-align:center; font-size:22px; letter-spacing:6px;" />
-    <div id="pinError" style="color:var(--red); font-size:13px; margin-bottom:10px; display:none;"></div>
-    <button class="btn-primary" id="pinSubmitBtn" onclick="submitPinVerification()">Підтвердити</button>
-    <button class="btn-secondary" onclick="closeModal('pinModal')">Скасувати</button>
+<!-- PIN BOTTOM SHEET -->
+<div class="sheet-overlay" id="pinSheet">
+  <div class="bottom-sheet">
+    <div class="drag-handle"></div>
+    <h3 class="card-title" style="margin-bottom:6px;">🔒 Доступ адміністратора</h3>
+    <p id="pinSubtitle" style="font-size:13px; color:var(--text-secondary); margin:0 0 14px;">Введи PIN-код для входу в налаштування або редагування.</p>
+    <input type="password" inputmode="numeric" maxlength="6" class="input-field" id="pinCodeInput" placeholder="••••" style="text-align:center; font-size:24px; letter-spacing:8px; font-weight:700;" />
+    <div id="pinErrBox" style="color:#f87171; font-size:13px; margin-bottom:10px; display:none;"></div>
+    <button class="btn-main" id="verifyPinBtn" onclick="verifyAdminPin()">Підтвердити PIN</button>
+    <button class="btn-ghost" onclick="closeSheet('pinSheet')">Скасувати</button>
   </div>
 </div>
 
-<!-- МОДАЛЬНЕ ВІКНО РЕДАГУВАННЯ КЛІТИНКИ -->
-<div class="modal-backdrop" id="editModal">
-  <div class="sheet">
-    <h3 id="editTitle">Редагування зміни</h3>
-    <p id="editSubtitle"></p>
-    <div class="preset-grid" id="presetGrid"></div>
-    <input type="text" id="customValInput" placeholder="Значення (напр. 8, 10, В, Л)" />
-    <button class="btn-primary" id="saveCellBtn" onclick="saveCellChange()">Зберегти в таблицю</button>
-    <button class="btn-secondary" onclick="closeModal('editModal')">Скасувати</button>
+<!-- EDIT CELL BOTTOM SHEET -->
+<div class="sheet-overlay" id="editSheet">
+  <div class="bottom-sheet">
+    <div class="drag-handle"></div>
+    <h3 class="card-title" id="editSheetTitle">Зміна працівника</h3>
+    <p id="editSheetSub" style="font-size:13px; color:var(--text-secondary); margin:4px 0 0;"></p>
+    <div class="preset-grid" id="presetContainer"></div>
+    <input type="text" class="input-field" id="cellValueInput" placeholder="Години або код (напр. 9, 10, В, Л)" />
+    <button class="btn-main" id="saveCellButton" onclick="commitCellEdit()">Зберегти в таблицю</button>
+    <button class="btn-ghost" onclick="closeSheet('editSheet')">Скасувати</button>
   </div>
 </div>
 
 <script>
-  const API_URL = 'https://script.google.com/macros/s/AKfycbwQxuUPInueZoOEedG1Yv5YI_LIzqK_z2ybfdL__dw152LXYd-r0mGtaLwdP_R--DKr/exec';
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwQxuUPInueZoOEedG1Yv5YI_LIzqK_z2ybfdL__dw152LXYd-r0mGtaLwdP_R--DKr/exec';
 
-  let scheduleData = null;
-  let selectedDayCol = -1;
-  let verifiedPin = sessionStorage.getItem('ses_admin_pin') || '';
-  let pendingAction = null;
-  let editContext = null;
+  let dataStore = null;
+  let currentDayCol = -1;
+  let adminPin = sessionStorage.getItem('ses_verified_pin') || '';
+  let postAuthCallback = null;
+  let activeEdit = null;
 
-  const PRESETS = [
+  const SHIFT_PRESETS = [
     { label: '🟡 1 зміна (10:00–20:00)', val: '9', bg: '#fff2cc' },
     { label: '🔵 2 зміна (11:00–21:00)', val: '9', bg: '#cfe2f3' },
-    { label: '🟢 Повна зміна (10:00–21:00)', val: '10', bg: '#d9ead3' },
+    { label: '🟢 Повна (10:00–21:00)', val: '10', bg: '#d9ead3' },
     { label: '🔴 Вихідний', val: 'В', bg: '#f4cccc' },
     { label: '🏖 Відпустка', val: 'В', bg: '#ffffff' },
     { label: '🏥 Лікарняний', val: 'Л', bg: '#ffffff' }
   ];
 
-  function updateLockUI() {
-    const badge = document.getElementById('lockBadge');
-    if (verifiedPin) {
-      badge.textContent = '🔓 Доступ відкрито';
-      badge.style.color = 'var(--green)';
-    } else {
-      badge.textContent = '🔒 Заблоковано';
-      badge.style.color = 'var(--yellow)';
-    }
-  }
-
-  async function apiPost(payload) {
-    const res = await fetch(API_URL, {
+  async function postToScript(payload) {
+    const response = await fetch(SCRIPT_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
     });
-    return await res.json();
+    return await response.json();
   }
 
-  async function loadSchedule() {
-    document.getElementById('sheetSubtitle').textContent = 'Синхронізація...';
+  function refreshLockBadge() {
+    const el = document.getElementById('adminLockIndicator');
+    if (adminPin) {
+      el.textContent = '🔓 Редагування відкрито';
+      el.style.color = '#34d399';
+    } else {
+      el.textContent = '🔒 Тільки перегляд';
+      el.style.color = '#fbbf24';
+    }
+  }
+
+  async function loadData() {
+    const btn = document.getElementById('syncBtn');
+    btn.classList.add('spinning');
     try {
-      const res = await fetch(`${API_URL}?action=getSchedule&t=${Date.now()}`);
-      const data = await res.json();
-      if (!data.ok) throw new Error(data.error || 'Помилка завантаження');
-      scheduleData = data;
-      document.getElementById('sheetSubtitle').textContent = `Аркуш: ${data.sheetName}`;
-      populateSheetsSelect(data.sheets, data.sheetName);
-      renderDayChips();
-      renderGrid();
-      renderTotals();
-      updateLockUI();
-    } catch (err) {
-      document.getElementById('sheetSubtitle').textContent = 'Помилка з’єднання';
-      document.getElementById('dayCard').innerHTML = `<p style="color:var(--red);">Не вдалося завантажити дані: ${err.message}</p>`;
-    }
-  }
+      const res = await fetch(`${SCRIPT_URL}?action=getSchedule&t=${Date.now()}`);
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Помилка отримання даних');
+      dataStore = json;
 
-  function detectColor(hex) {
-    const h = (hex || '').replace('#', '').toLowerCase();
-    if (!h || h === 'ffffff' || h === 'f8f9fa') return 'none';
-    const r = parseInt(h.slice(0,2), 16), g = parseInt(h.slice(2,4), 16), b = parseInt(h.slice(4,6), 16);
-    if (r - g > 40 && r - b > 40) return 'red';
-    if (g - r > 15 && g - b > 15) return 'green';
-    if (b - r > 20) return 'blue';
-    if (r - b > 15) return 'beige';
-    return 'none';
-  }
-
-  function formatStatus(val, bg) {
-    const v = (val || '').trim().toUpperCase();
-    const c = detectColor(bg);
-    const num = parseInt(v, 10);
-    if (v === 'Л') return { text: '🏥 Лікарняний', short: 'Л', cls: 'b-purple' };
-    if (v === 'В') {
-      return c === 'red'
-        ? { text: '🔴 Вихідний', short: 'В', cls: 'b-red' }
-        : { text: '🏖 Відпустка', short: 'В', cls: 'b-purple' };
-    }
-    if (c === 'red') return { text: '🔴 Вихідний', short: v || 'В', cls: 'b-red' };
-    if (c === 'blue') {
+      document.getElementById('activeSheetBadge').textContent = json.sheetName;
+      document.getElementById('connStatus').innerHTML = '<span class="status-dot"></span>Синхронізовано';
+      fillSheetDropdown(json.sheets, json.sheetName);
+      renderDays();
+      renderFullGrid();
+      renderSummary();
+      refreshLockBadge();
+    } catch (e) {
+      document.getElementById('connStatus').innerHTML = '⚠️ Помилка мережі';
+      document.getElementById('dayContent').innerHTML = `<div style="color:#f87171; padding:12px;">${e.message}</div>`; } finally { btn.classList.remove('spinning'); } }  function classifyColor(hex) { const h = (hex \vert{}\vert{} '').replace('#', '').toLowerCase(); if (!h \vert{}\vert{} h === 'ffffff' \vert{}\vert{} h === 'f8f9fa') return 'none'; const r = parseInt(h.slice(0,2), 16), g = parseInt(h.slice(2,4), 16), b = parseInt(h.slice(4,6), 16); if (r - g > 40 && r - b > 40) return 'red'; if (g - r > 15 && g - b > 15) return 'green'; if (b - r > 20) return 'blue'; if (r - b > 15) return 'beige'; return 'none'; }  function parseShift(val, bg) { const v = (val \vert{}\vert{} '').trim().toUpperCase(); const color = classifyColor(bg); const num = parseInt(v, 10);  if (v === 'Л') return { title: '🏥 Лікарняний', sub: 'Весь день', short: 'Л', cls: 'st-vac' }; if (v === 'В') { return color === 'red' ? { title: '🔴 Вихідний', sub: 'За графіком', short: 'В', cls: 'st-off' } : { title: '🏖 Відпустка', sub: 'Оплачувана', short: 'В', cls: 'st-vac' }; } if (color === 'red') return { title: '🔴 Вихідний', sub: num ? `${num} год.` : 'За графіком', short: v || 'В', cls: 'st-off' };
+    if (color === 'blue') {
       const start = !isNaN(num) ? Math.max(10, 21 - (num + 1)) : 11;
-      return { text: `🔵 ${start}:00–21:00 (${num || ''}г)`, short: v || '2з', cls: 'b-blue' };
+      return { title: `🔵 ${start}:00–21:00`, sub: num ? `2 зміна • ${num} год.` : '2 зміна', short: v || '2з', cls: 'st-2' };
     }
-    if (c === 'beige') {
+    if (color === 'beige') {
       const end = !isNaN(num) ? Math.min(21, 10 + (num + 1)) : 20;
-      return { text: `🟡 10:00–${end}:00 (${num || ''}г)`, short: v || '1з', cls: 'b-beige' };
+      return { title: `🟡 10:00–${end}:00`, sub: num ? `1 зміна • ${num} год.` : '1 зміна', short: v || '1з', cls: 'st-1' };
     }
-    if (c === 'green') {
-      return { text: `🟢 10:00–21:00 (${num || ''}г)`, short: v || 'П', cls: 'b-green' };
-    }
-    return { text: v ? `🟢 ${v} год.` : '⚪ Не вказано', short: v || '—', cls: 'b-gray' };
+    if (color === 'green') {
+      return { title: '🟢 10:00–21:00', sub: num ? `Повна • ${num} год.` : 'Повна зміна', short: v \vert{}\vert{} 'П', cls: 'st-full' }; } return { title: v ? `🟢 ${v} год.` : '⚪ Не вказано', sub: 'Без позначки', short: v || '—', cls: 'st-empty' };
   }
 
-  function renderDayChips() {
-    const vals = scheduleData.values;
-    const todayStr = String(new Date().getDate());
-    const wrap = document.getElementById('dayChips');
-    wrap.innerHTML = '';
+  function renderDays() {
+    const vals = dataStore.values;
+    const todayNum = String(new Date().getDate());
+    const scroller = document.getElementById('dayScroller');
+    scroller.innerHTML = '';
 
-    if (selectedDayCol === -1) {
+    if (currentDayCol === -1) {
       for (let c = 4; c <= 34; c++) {
-        if ((vals[4][c] || '').trim() === todayStr) { selectedDayCol = c; break; }
+        if ((vals[4][c] || '').trim() === todayNum) { currentDayCol = c; break; }
       }
-      if (selectedDayCol === -1) selectedDayCol = 4;
+      if (currentDayCol === -1) currentDayCol = 4;
     }
 
     for (let c = 4; c <= 34; c++) {
-      const day = (vals[4][c] || '').trim();
-      const dow = (vals[5][c] || '').trim();
-      if (!day) continue;
-      const btn = document.createElement('button');
-      btn.className = 'chip' + (c === selectedDayCol ? ' active' : '');
-      btn.textContent = day === todayStr ? `Сьогодні (${day})` : `${day} ${dow}`;
-      btn.onclick = () => { selectedDayCol = c; renderDayChips(); renderDayCard(); };
-      wrap.appendChild(btn);
+      const d = (vals[4][c] || '').trim();
+      const w = (vals[5][c] || '').trim();
+      if (!d) continue;
+      const chip = document.createElement('div');
+      chip.className = 'day-chip' + (c === currentDayCol ? ' active' : '');
+      chip.innerHTML = `<span class="num">${d}</span><span class="dow">${d === todayNum ? 'Сьог' : w}</span>`;
+      chip.onclick = () => {
+        currentDayCol = c;
+        renderDays();
+        renderDayDetails();
+      };
+      scroller.appendChild(chip);
     }
-    renderDayCard();
+    renderDayDetails();
   }
 
-  function renderDayCard() {
-    const { values, backgrounds } = scheduleData;
-    const day = values[4][selectedDayCol];
-    const dow = values[5][selectedDayCol];
-    const note = values[3][selectedDayCol];
+  function renderDayDetails() {
+    const { values, backgrounds } = dataStore;
+    const d = values[4][currentDayCol];
+    const w = values[5][currentDayCol];
+    const note = values[3][currentDayCol];
 
-    let html = `<div style="margin-bottom:12px;">
-      <div style="font-size:17px; font-weight:700;">${day} число (${dow})</div>
-      ${note ? `<div style="font-size:12px; color:var(--yellow); margin-top:4px;">📌 ${note}</div>` : ''}
+    let html = `<div class="card-header">
+      <h2 class="card-title">${d} число, ${w}</h2>
+      <span style="font-size:12px; color:var(--text-secondary);">Тапни для зміни</span>
     </div>`;
+    if (note) html += `<div class="note-banner">📌 <span>${note}</span></div>`;
 
     for (let r = 6; r <= 9; r++) {
       const name = values[r][1];
       const role = values[r][2];
       if (!name) continue;
-      const st = formatStatus(values[r][selectedDayCol], backgrounds[r][selectedDayCol]);
-      html += `<div class="emp-row" onclick="handleCellClick(${r}, ${selectedDayCol})">
-        <div>
-          <div class="emp-name">${name}</div>
-          <div class="emp-role">${role}</div>
+      const st = parseShift(values[r][currentDayCol], backgrounds[r][currentDayCol]);
+      const initials = name.slice(0, 2).toUpperCase();
+      html += `<div class="staff-item" onclick="onCellTap(${r},${currentDayCol})">
+        <div class="staff-left">
+          <div class="avatar">${initials}</div>
+          <div>
+            <div class="staff-name">${name}</div>
+            <div class="staff-role">${role}</div>
+          </div>
         </div>
-        <span class="badge ${st.cls}">${st.text}</span>
+        <div class="shift-pill ${st.cls}">
+          <div>${st.title}</div>
+          <div style="font-size:10px; opacity:0.8; font-weight:500;">${st.sub}</div>
+        </div>
       </div>`;
     }
-    document.getElementById('dayCard').innerHTML = html;
+    document.getElementById('dayContent').innerHTML = html;
   }
 
-  function renderGrid() {
-    const { values, backgrounds } = scheduleData;
+  function renderFullGrid() {
+    const { values, backgrounds } = dataStore;
     let html = '<table><thead><tr><th>Працівник</th>';
     for (let c = 4; c <= 34; c++) {
-      if (values[4][c]) html += `<th>${values[4][c]}<br><span style="color:var(--muted);font-weight:400;">${values[5][c]}</span></th>`;
-    }
-    html += '</tr></thead><tbody>';
-
-    for (let r = 6; r <= 9; r++) {
-      const name = values[r][1];
-      if (!name) continue;
-      html += `<tr><td>${name}</td>`;
+      if (values[4][c]) html += `<th>${values[4][c]}<br><span style="color:var(--text-secondary);font-weight:400;">${values[5][c]}</span></th>`; } html += '</tr></thead><tbody>';  for (let r = 6; r <= 9; r++) { const name = values[r][1]; if (!name) continue; html += `<tr><td>${name}</td>`;
       for (let c = 4; c <= 34; c++) {
         if (!values[4][c]) continue;
-        const st = formatStatus(values[r][c], backgrounds[r][c]);
-        html += `<td><button class="cell-btn ${st.cls}" onclick="handleCellClick(${r}, ${c})">${st.short}</button></td>`;
+        const st = parseShift(values[r][c], backgrounds[r][c]);
+        html += `<td><div class="grid-cell ${st.cls}" onclick="onCellTap(${r}, ${c})">${st.short}</div></td>`;
       }
       html += '</tr>';
     }
     html += '</tbody></table>';
-    document.getElementById('tableContainer').innerHTML = html;
+    document.getElementById('gridWrapper').innerHTML = html;
   }
 
-  function renderTotals() {
-    const { values } = scheduleData;
-    const norm = values[4][37] || '180';
-    let html = `<div style="margin-bottom:12px; font-size:13px; color:var(--muted);">Норма місяця: <b style="color:var(--text);">${norm} год.</b></div>`;
+  function renderSummary() {
+    const { values } = dataStore;
+    const norm = parseInt(values[4][37] || '180', 10);
+    let html = '';
+
     for (let r = 6; r <= 9; r++) {
       const name = values[r][1];
       if (!name) continue;
-      const hours = values[r][35] || '0';
-      const over = values[r][37] || '0';
-      const overNum = parseInt(over, 10);
-      const cls = overNum > 0 ? 'b-green' : (overNum < 0 ? 'b-red' : 'b-gray');
-      html += `<div class="emp-row">
-        <div><div class="emp-name">${name}</div><div class="emp-role">${values[r][2]}</div></div>
-        <div style="text-align:right;">
-          <div style="font-weight:700; font-size:15px;">${hours} год.</div>
-          <span class="badge ${cls}" style="margin-top:4px;">${overNum > 0 ? '+' + over : over} год.</span>
+      const hrs = parseInt(values[r][35] || '0', 10);
+      const over = parseInt(values[r][37] || '0', 10);
+      const pct = Math.min(100, Math.round((hrs / norm) * 100));
+      const badgeCls = over > 0 ? 'st-full' : (over < 0 ? 'st-off' : 'st-empty');
+
+      html += `<div class="oneui-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:17px; font-weight:700;">${name}</div>
+            <div style="font-size:12px; color:var(--text-secondary);">${values[r][2]} • Норма ${norm} год.</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:19px; font-weight:800;">${hrs} <span style="font-size:12px; font-weight:500; color:var(--text-secondary);">год.</span></div>
+            <span class="shift-pill ${badgeCls}" style="display:inline-block; padding:3px 8px; margin-top:4px;">${over > 0 ? '+' + over : over} год.</span>
+          </div>
         </div>
-      </div>`;
-    }
-    document.getElementById('totalsCard').innerHTML = html;
-  }
-
-  // --- АВТОРИЗАЦІЯ ТА НАВІГАЦІЯ ---
-  function switchTab(tabId, btnEl) {
-    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-    document.getElementById('tab-' + tabId).classList.add('active');
-    if (btnEl) btnEl.classList.add('active');
-  }
-
-  function requestSettingsTab(btnEl) {
-    if (verifiedPin) {
-      switchTab('settings', btnEl);
-    } else {
-      pendingAction = () => switchTab('settings', btnEl);
-      openPinModal('Введи PIN-код адміністратора для входу в налаштування.');
-    }
-  }
-
-  function handleCellClick(rowIdx, colIdx) {
-    if (verifiedPin) {
-      openEditModal(rowIdx, colIdx);
-    } else {
-      pendingAction = () => openEditModal(rowIdx, colIdx);
-      openPinModal('Введи PIN-код, щоб змінити графік.');
-    }
-  }
-
-  function openPinModal(desc) {
-    document.getElementById('pinModalDesc').textContent = desc;
-    document.getElementById('pinInput').value = '';
-    document.getElementById('pinError').style.display = 'none';
-    document.getElementById('pinModal').classList.add('open');
-    setTimeout(() => document.getElementById('pinInput').focus(), 100);
-  }
-
-  async function submitPinVerification() {
-    const pin = document.getElementById('pinInput').value.trim();
-    const errEl = document.getElementById('pinError');
-    const btn = document.getElementById('pinSubmitBtn');
-    if (!pin) return;
-
-    btn.disabled = true;
-    btn.textContent = 'Перевірка на сервері...';
-    errEl.style.display = 'none';
-
-    try {
-      const res = await apiPost({ webAction: 'verifyPin', pin });
-      if (res.ok) {
-        verifiedPin = pin;
-        sessionStorage.setItem('ses_admin_pin', pin);
-        updateLockUI();
-        closeModal('pinModal');
-        if (pendingAction) { const fn = pendingAction; pendingAction = null; fn(); }
-      } else {
-        errEl.textContent = res.error || 'Невірний PIN-код';
-        errEl.style.display = 'block';
-      }
-    } catch (e) {
-      errEl.textContent = 'Помилка мережі при перевірці PIN';
-      errEl.style.display = 'block';
-    } finally {
-      btn.disabled = false;
-      btn.textContent = 'Підтвердити';
-    }
-  }
-
-  function lockAdminSession() {
-    verifiedPin = '';
-    sessionStorage.removeItem('ses_admin_pin');
-    updateLockUI();
-    switchTab('today', document.querySelector('.nav-item'));
-  }
-
-  // --- РЕДАГУВАННЯ КЛІТИНКИ ---
-  function openEditModal(rowIdx, colIdx) {
-    const name = scheduleData.values[rowIdx][1];
-    const day = scheduleData.values[4][colIdx];
-    const dow = scheduleData.values[5][colIdx];
-    const curVal = scheduleData.values[rowIdx][colIdx];
-    const curBg = scheduleData.backgrounds[rowIdx][colIdx];
-
-    editContext = { row: rowIdx + 1, col: colIdx + 1, bg: curBg || '#ffffff' };
-    document.getElementById('editTitle').textContent = `${name} — ${day} число (${dow})`;
-    document.getElementById('editSubtitle').textContent = `Поточне значення: "${curVal || 'порожньо'}"`;
-    document.getElementById('customValInput').value = curVal;
-
-    const grid = document.getElementById('presetGrid');
-    grid.innerHTML = '';
-    PRESETS.forEach(p => {
-      const b = document.createElement('button');
-      b.className = 'preset-btn';
-      b.textContent = p.label;
-      b.onclick = () => {
-        document.querySelectorAll('.preset-btn').forEach(x => x.classList.remove('selected'));
-        b.classList.add('selected');
-        document.getElementById('customValInput').value = p.val;
-        editContext.bg = p.bg;
-      };
-      grid.appendChild(b);
-    });
-
-    document.getElementById('editModal').classList.add('open');
-  }
-
-  async function saveCellChange() {
-    const btn = document.getElementById('saveCellBtn');
-    const val = document.getElementById('customValInput').value.trim();
-    btn.disabled = true;
-    btn.textContent = 'Збереження...';
-
-    try {
-      const res = await apiPost({
-        webAction: 'updateCell',
-        pin: verifiedPin,
-        row: editContext.row,
-        col: editContext.col,
-        value: val,
-        bgColor: editContext.bg
-      });
-      if (!res.ok) {
-        alert(res.error || 'Помилка збереження');
-        if (res.error && res.error.includes('PIN')) lockAdminSession();
-      } else {
-        closeModal('editModal');
-        await loadSchedule();
-      }
-    } catch (e) {
-      alert('Помилка з’єднання зі скриптом');
-    } finally {
-      btn.disabled = false;
-      btn.textContent = 'Зберегти в таблицю';
-    }
-  }
-
-  // --- НАЛАШТУВАННЯ ---
-  function populateSheetsSelect(sheets, active) {
-    const sel = document.getElementById('sheetSelect');
-    sel.innerHTML = '';
-    (sheets || []).forEach(s => {
-      const opt = document.createElement('option');
-      opt.value = s;
-      opt.textContent = s;
-      if (s === active) opt.selected = true;
-      sel.appendChild(opt);
-    });
-  }
-
-  async function saveActiveSheet() {
-    const sheetName = document.getElementById('sheetSelect').value;
-    const res = await apiPost({ webAction: 'setSheet', pin: verifiedPin, sheetName });
-    alert(res.message || res.error);
-    if (res.ok) await loadSchedule();
-  }
-
-  async function changeAdminPin() {
-    const newPin = document.getElementById('newPinInput').value.trim();
-    const res = await apiPost({ webAction: 'changePin', pin: verifiedPin, newPin });
-    alert(res.message || res.error);
-    if (res.ok) {
-      verifiedPin = newPin;
-      sessionStorage.setItem('ses_admin_pin', newPin);
-      document.getElementById('newPinInput').value = '';
-    }
-  }
-
-  function closeModal(id) {
-    document.getElementById(id).classList.remove('open');
-  }
-
-  loadSchedule();
-</script>
-</body>
-</html>
+        <div class="progress-bg"><div class="progress-fill
