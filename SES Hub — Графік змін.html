@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="uk" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SES Hub — Графік змін</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            amoled: '#000000',
+            card: '#121216',
+            cardElevated: '#1C1C22',
+            cardHover: '#24242C',
+            samsungBlue: '#0072DE',
+            samsungBlueLight: '#3B9EFF',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #000000;
+      color: #F5F5F7;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overscroll-behavior-y: contain;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2C2C35;
+      border-radius: 999px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Bottom sheet slide-up transition */
+    .sheet-backdrop {
+      transition: opacity 0.24s ease;
+    }
+    .sheet-panel {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* Sticky table column */
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+      background-color: #121216;
+    }
+    .sticky-col-header {
+      position: sticky;
+      left: 0;
+      z-index: 20;
+      background-color: #1C1C22;
+    }
+  </style>
+</head>
+<body class="bg-amoled text-white min-h-screen flex flex-col selection:bg-samsungBlue selection:text-white">
+
+  <!-- TOP ONE UI COLLAPSIBLE HEADER -->
+  <header class="sticky top-0 z-30 bg-amoled/90 backdrop-blur-xl border-b border-white/[0.06] px-4 pt-3 pb-3">
+    <div class="max-w-2xl mx-auto flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-samsungBlue/20 text-samsungBlueLight text-xs font-extrabold tracking-tight">SES</span>
+          <h1 class="text-lg font-bold tracking-tight truncate">Графік змін</h1>
+        </div>
+        <div class="flex items-center gap-2 mt-1">
+          <!-- Connection Status Pill -->
+          <button id="syncStatusPill" onclick="syncFromGoogleSheet(true)" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25 active:scale-95 transition">
+            <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+            <span id="syncStatusText">Демо-режим</span>
+          </button>
+          <span id="activeSheetBadge" class="text-[11px] text-zinc-400 font-medium bg-cardElevated px-2 py-0.5 rounded-full border border-white/[0.05]">Аркуш1</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Admin Lock Indicator Button -->
+        <button id="lockToggleBtn" onclick="handleLockButtonClick()" title="Режим редагування" class="h-10 px-3 rounded-2xl bg-cardElevated border border-white/[0.07] flex items-center gap-1.5 text-xs font-semibold text-zinc-200 active:scale-95 transition">
+          <span id="lockIcon">🔓</span>
+          <span id="lockLabel" class="hidden sm:inline">Редагування</span>
+        </button>
+
+        <!-- Manual Refresh Button -->
+        <button id="refreshBtn" onclick="syncFromGoogleSheet(true)" title="Оновити з Google Таблиці" class="w-10 h-10 rounded-2xl bg-samsungBlue/15 border border-samsungBlue/30 text-samsungBlueLight flex items-center justify-center active:scale-90 transition">
+          <svg id="refreshIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 w-full max-w-2xl mx-auto px-4 pt-4 pb-28 space-y-4">
+
+    <!-- ==================== TAB 1: ЗМІНА (DAILY VIEW) ==================== -->
+    <section id="tab-daily" class="space-y-4">
+      <!-- Quick Day Switcher Card -->
+      <div class="bg-card rounded-[24px] p-3.5 border border-white/[0.06] space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 bg-amoled p-1 rounded-2xl border border-white/[0.05]">
+            <button id="btnToday" onclick="selectRelativeDay(0)" class="px-3.5 py-2 rounded-xl text-xs font-bold transition bg-samsungBlue text-white shadow-sm">
+              Сьогодні
+            </button>
+            <button id="btnTomorrow" onclick="selectRelativeDay(1)" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white transition">
+              Завтра
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button onclick="stepDay(-1)" class="w-9 h-9 rounded-xl bg-cardElevated flex items-center justify-center text-zinc-300 active:scale-90 transition" aria-label="Попередній день">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div class="px-3 py-1.5 rounded-xl bg-cardElevated border border-white/[0.06] text-center min-w-[92px]">
+              <div id="selectedDateTitle" class="text-xs font-bold text-white">14 гру</div>
+              <div id="selectedDateDow" class="text-[10px] font-medium text-zinc-400 uppercase tracking-wider">Пн</div>
+            </div>
+            <button onclick="stepDay(1)" class="w-9 h-9 rounded-xl bg-cardElevated flex items-center justify-center text-zinc-300 active:scale-90 transition" aria-label="Наступний день">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Horizontal Date Strip (1..31) -->
+        <div id="dateStrip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Daily Note Banner (Row 4 in Sheet) -->
+      <div id="dailyNoteCard" onclick="openNoteEditor()" class="bg-card rounded-[22px] p-3.5 border border-white/[0.06] flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-2xl bg-purple-500/15 text-purple-400 flex items-center justify-center shrink-0 text-base">
+            📌
+          </div>
+          <div class="min-w-0">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Примітка дня</div>
+            <div id="dailyNoteText" class="text-sm font-medium text-zinc-200 truncate">Немає приміток (натисни, щоб додати)</div>
+          </div>
+        </div>
+        <span class="text-xs text-zinc-500 shrink-0">✏️</span>
+      </div>
+
+      <!-- Summary Pills for Selected Day -->
+      <div id="dailySummaryBar" class="grid grid-cols-3 gap-2">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Team Shift Cards for Selected Day -->
+      <div id="dailyEmployeesList" class="space-y-2.5">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Quick Copy for Telegram Chat -->
+      <button onclick="copyDailyScheduleToClipboard()" class="w-full py-3.5 px-4 rounded-[22px] bg-cardElevated hover:bg-cardHover border border-white/[0.08] flex items-center justify-center gap-2 text-sm font-semibold text-samsungBlueLight active:scale-[0.98] transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
+        <span>Скопіювати зміну для чату Telegram</span>
+      </button>
+    </section>
+
+    <!-- ==================== TAB 2: ГРАФІК (FULL MONTH GRID & EMPLOYEE VIEW) ==================== -->
+    <section id="tab-matrix" class="hidden space-y-4">
+      <!-- View Mode Switcher: Matrix vs Individual -->
+      <div class="bg-card rounded-[24px] p-3 border border-white/[0.06] flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1 bg-amoled p-1 rounded-2xl border border-white/[0.05] w-full">
+          <button id="matrixModeGridBtn" onclick="setMatrixViewMode('grid')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-samsungBlue text-white transition">
+            Сітка місяця
+          </button>
+          <button id="matrixModePersonBtn" onclick="setMatrixViewMode('person')" class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold text-zinc-400 transition">
+            По працівнику
+          </button>
+        </div>
+      </div>
+
+      <!-- Legend -->
+      <div class="flex flex-wrap items-center gap-2 px-1 text-[11px] text-zinc-400">
+        <span class="inline-flex items-center gap-1 bg-card px-2.5 py-1 rounded-full border border-white/[0.05]"><span class="w-2 h-2 rounded-full bg-amber-400"></span> 1-ша (10:00)</span>
+        <span class="inline-flex items-center gap-1 bg-card px-2.5 py-1 rounded-full border border-white/[0.05]"><span class="w-2 h-2 rounded-full bg-blue-500"></span> 2-га (до 21:00)</span>
+        <span class="inline-flex items-center gap-1 bg-card px-2.5 py-1 rounded-full border border-white/[0.05]"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Повна</span>
+        <span class="inline-flex items-center gap-1 bg-card px-2.5 py-1 rounded-full border border-white/[0.05]"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Вих</span>
+        <span class="inline-flex items-center gap-1 bg-card px-2.5 py-1 rounded-full border border-white/[0.05]">🏖 Відп · 🏥 Лік</span>
+      </div>
+
+      <!-- Mode A: Full Month Horizontal Matrix -->
+      <div id="matrixGridContainer" class="bg-card rounded-[24px] border border-white/[0.06] overflow-hidden">
+        <div class="px-4 py-2.5 border-b border-white/[0.06] flex items-center justify-between">
+          <span class="text-xs font-semibold text-zinc-300">Натисни на будь-яку клітинку для правки</span>
+          <span class="text-[11px] text-zinc-500">Свайп ↔</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table id="scheduleMatrixTable" class="w-full border-collapse text-left">
+            <!-- Populated dynamically -->
+          </table>
+        </div>
+      </div>
+
+      <!-- Mode B: Per-Employee Calendar Cards -->
+      <div id="matrixPersonContainer" class="hidden space-y-3">
+        <div id="personSelectorPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Populated dynamically -->
+        </div>
+        <div id="personCalendarCard" class="bg-card rounded-[24px] p-4 border border-white/[0.06] space-y-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ПІДСУМКИ (HOURS & OVERTIME) ==================== -->
+    <section id="tab-totals" class="hidden space-y-4">
+      <div class="bg-card rounded-[24px] p-4 border border-white/[0.06] flex items-center justify-between">
+        <div>
+          <div class="text-xs font-medium text-zinc-400">Норма годин на місяць</div>
+          <div class="text-2xl font-extrabold text-white mt-0.5"><span id="totalsNormDisplay">180</span> <span class="text-sm font-semibold text-zinc-400">год.</span></div>
+        </div>
+        <div class="text-right">
+          <div class="text-xs font-medium text-zinc-400">Обідня перерва</div>
+          <div class="text-sm font-bold text-samsungBlueLight mt-1">-<span id="totalsLunchDisplay">1</span> год / зміна</div>
+        </div>
+      </div>
+
+      <div id="totalsCardsContainer" class="space-y-3">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: НАЛАШТУВАННЯ (NO-CODE CONFIG) ==================== -->
+    <section id="tab-settings" class="hidden space-y-4">
+      <!-- Connection & Sheet Card -->
+      <div class="bg-card rounded-[24px] p-4 border border-white/[0.06] space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold">Підключення до Google Таблиці</h2>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-samsungBlue/15 text-samsungBlueLight font-semibold">API Sync</span>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="text-xs font-semibold text-zinc-400">URL веб-додатку (Apps Script)</label>
+          <input id="cfgWebAppUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-amoled border border-white/10 rounded-2xl px-3.5 py-3 text-xs text-zinc-200 focus:outline-none focus:border-samsungBlue" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <label class="text-xs font-semibold text-zinc-400">Активний аркуш (Місяць)</label>
+            <div class="flex gap-2">
+              <input id="cfgSheetName" type="text" placeholder="Аркуш1" class="w-full bg-amoled border border-white/10 rounded-2xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none focus:border-samsungBlue" />
+            </div>
+            <div id="availableSheetsChips" class="flex flex-wrap gap-1.5 pt-1">
+              <!-- Populated if API returns sheet list -->
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="space-y-1.5">
+              <label class="text-xs font-semibold text-zinc-400">Норма (год.)</label>
+              <input id="cfgNormHours" type="number" min="1" max="300" class="w-full bg-amoled border border-white/10 rounded-2xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-samsungBlue" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-semibold text-zinc-400">Обід (год.)</label>
+              <input id="cfgLunchHours" type="number" min="0" max="4" step="0.5" class="w-full bg-amoled border border-white/10 rounded-2xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-samsungBlue" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shift Colors Card (Synced to Google Sheet cell backgrounds) -->
+      <div class="bg-card rounded-[24px] p-4 border border-white/[0.06] space-y-3.5">
+        <div>
+          <h2 class="text-base font-bold">Кольори заливки в таблиці</h2>
+          <p class="text-xs text-zinc-400 mt-0.5">Ці HEX-кольори автоматично ставляться в Google Таблицю при зміні графіка з апки</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <label class="bg-amoled border border-white/[0.07] rounded-2xl p-3 flex items-center justify-between cursor-pointer">
+            <div>
+              <div class="text-xs font-bold text-amber-300">🟡 1-ша зміна</div>
+              <div id="hexLabelFirst" class="text-[11px] text-zinc-400 font-mono mt-0.5">#fff2cc</div>
+            </div>
+            <input id="cfgColorFirst" type="color" value="#fff2cc" class="w-9 h-9 rounded-xl bg-transparent border-0 cursor-pointer" />
+          </label>
+
+          <label class="bg-amoled border border-white/[0.07] rounded-2xl p-3 flex items-center justify-between cursor-pointer">
+            <div>
+              <div class="text-xs font-bold text-blue-400">🔵 2-га зміна</div>
+              <div id="hexLabelSecond" class="text-[11px] text-zinc-400 font-mono mt-0.5">#cfe2f3</div>
+            </div>
+            <input id="cfgColorSecond" type="color" value="#cfe2f3" class="w-9 h-9 rounded-xl bg-transparent border-0 cursor-pointer" />
+          </label>
+
+          <label class="bg-amoled border border-white/[0.07] rounded-2xl p-3 flex items-center justify-between cursor-pointer">
+            <div>
+              <div class="text-xs font-bold text-emerald-400">🟢 Повна зміна</div>
+              <div id="hexLabelFull" class="text-[11px] text-zinc-400 font-mono mt-0.5">#d9ead3</div>
+            </div>
+            <input id="cfgColorFull" type="color" value="#d9ead3" class="w-9 h-9 rounded-xl bg-transparent border-0 cursor-pointer" />
+          </label>
+
+          <label class="bg-amoled border border-white/[0.07] rounded-2xl p-3 flex items-center justify-between cursor-pointer">
+            <div>
+              <div class="text-xs font-bold text-rose-400">🔴 Вихідний</div>
+              <div id="hexLabelOff" class="text-[11px] text-zinc-400 font-mono mt-0.5">#f4cccc</div>
+            </div>
+            <input id="cfgColorOff" type="color" value="#f4cccc" class="w-9 h-9 rounded-xl bg-transparent border-0 cursor-pointer" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Admin PIN Protection Card -->
+      <div class="bg-card rounded-[24px] p-4 border border-white/[0.06] space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold">Захист редагування PIN-кодом</h2>
+            <p class="text-xs text-zinc-400 mt-0.5">Перегляд вільний для всіх, правки — лише після введення PIN</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input id="cfgPinEnabled" type="checkbox" class="sr-only peer" />
+            <div class="w-12 h-7 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-samsungBlue"></div>
+          </label>
+        </div>
+
+        <div id="pinInputWrapper" class="pt-1">
+          <label class="text-xs font-semibold text-zinc-400">PIN-код адміністратора (4 цифри)</label>
+          <input id="cfgAdminPin" type="password" inputmode="numeric" maxlength="6" placeholder="1234" class="mt-1 w-full bg-amoled border border-white/10 rounded-2xl px-3.5 py-2.5 text-sm font-bold tracking-widest text-white focus:outline-none focus:border-samsungBlue" />
+        </div>
+      </div>
+
+      <!-- Save Settings Button -->
+      <button onclick="saveSettingsFromUI()" class="w-full py-4 rounded-[22px] bg-samsungBlue hover:bg-blue-600 text-white font-bold text-sm shadow-lg shadow-samsungBlue/25 active:scale-[0.98] transition">
+        Зберегти налаштування та синхронізувати
+      </button>
+
+      <!-- Helper Instruction Card for Updating Apps Script -->
+      <div class="bg-cardElevated/70 rounded-[22px] p-4 border border-white/[0.06] space-y-2">
+        <div class="text-xs font-bold text-zinc-200">💡 Як активувати збереження в Google Таблицю:</div>
+        <ol class="text-xs text-zinc-400 space-y-1 list-decimal list-inside leading-relaxed">
+          <li>Встав оновлений код у <span class="text-zinc-200 font-medium">Apps Script (Code.gs)</span>.</li>
+          <li>Натисни <span class="text-zinc-200 font-medium">Розгорнути → Керування розгортаннями → Редагувати (олівець) → Нова версія</span>.</li>
+          <li>Натисни <span class="text-zinc-200 font-medium">Розгорнути</span> (URL залишиться тим самим, Telegram-бот продовжить працювати).</li>
+        </ol>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ONE UI BOTTOM NAVIGATION BAR -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-card/95 backdrop-blur-xl border-t border-white/[0.08] px-2 pb-safe">
+    <div class="max-w-2xl mx-auto grid grid-cols-4 h-16">
+      <button onclick="switchTab('daily')" id="nav-daily" class="nav-btn flex flex-col items-center justify-center gap-1 text-samsungBlueLight font-bold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <span class="text-[11px]">Зміна</span>
+      </button>
+
+      <button onclick="switchTab('matrix')" id="nav-matrix" class="nav-btn flex flex-col items-center justify-center gap-1 text-zinc-400 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
+        <span class="text-[11px]">Графік</span>
+      </button>
+
+      <button onclick="switchTab('totals')" id="nav-totals" class="nav-btn flex flex-col items-center justify-center gap-1 text-zinc-400 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+        <span class="text-[11px]">Підсумки</span>
+      </button>
+
+      <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center justify-center gap-1 text-zinc-400 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="text-[11px]">Налашт.</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== ONE UI BOTTOM SHEET: CELL EDITOR ==================== -->
+  <div id="cellEditorModal" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeCellEditor()" class="sheet-backdrop absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+    <div class="sheet-panel absolute bottom-0 inset-x-0 max-w-2xl mx-auto bg-card rounded-t-[28px] border-t border-white/10 p-5 pb-7 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <!-- Drag Handle -->
+      <div class="w-10 h-1 rounded-full bg-zinc-700 mx-auto -mt-1"></div>
+
+      <!-- Modal Header -->
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div id="editorDateSubtitle" class="text-xs font-semibold text-samsungBlueLight uppercase tracking-wider">14 грудня · Понеділок</div>
+          <h3 id="editorEmployeeTitle" class="text-xl font-extrabold text-white mt-0.5">Працівник</h3>
+          <p id="editorCurrentBadge" class="text-xs text-zinc-400 mt-0.5">Поточний статус: —</p>
+        </div>
+        <button onclick="closeCellEditor()" class="w-9 h-9 rounded-full bg-cardElevated text-zinc-400 flex items-center justify-center text-lg active:scale-90 transition">✕</button>
+      </div>
+
+      <!-- Quick One-Tap Shift Presets -->
+      <div class="space-y-2">
+        <div class="text-xs font-semibold text-zinc-400">Швидкий вибір зміни</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="applyEditorPreset('first', 9)" class="preset-btn p-3 rounded-2xl bg-cardElevated hover:bg-cardHover border border-white/[0.06] text-left transition active:scale-[0.98]">
+            <div class="text-xs font-bold text-amber-300">🟡 1-ша зміна</div>
+            <div class="text-[11px] text-zinc-400 mt-0.5">10:00–20:00 (9 год)</div>
+          </button>
+
+          <button onclick="applyEditorPreset('second', 9)" class="preset-btn p-3 rounded-2xl bg-cardElevated hover:bg-cardHover border border-white/[0.06] text-left transition active:scale-[0.98]">
+            <div class="text-xs font-bold text-blue-400">🔵 2-га зміна</div>
+            <div class="text-[11px] text-zinc-400 mt-0.5">11:00–21:00 (9 год)</div>
+          </button>
+
+          <button onclick="applyEditorPreset('full', 10)" class="preset-btn p-3 rounded-2xl bg-cardElevated hover:bg-cardHover border border-white/[0.06] text-left transition active:scale-[0.98]">
+            <div class="text-xs font-bold text-emerald-400">🟢 Повна зміна</div>
+            <div class="text-[11px] text-zinc-400 mt-0.5">10:00–21:00 (10 год)</div>
+          </button>
+
+          <button onclick="applyEditorPreset('off', '')" class="preset-btn p-3 rounded-2xl bg-cardElevated hover:bg-cardHover border border-white/[0.06] text-left transition active:scale-[0.98]">
+            <div class="text-xs font-bold text-rose-400">🔴 Вихідний</div>
+            <div class="text-[11px] text-zinc-400 mt-0.5">Червона заливка</div>
+          </button>
+
+          <button onclick="applyEditorPreset('vacation', 'В')" class="preset-btn p-3 rounded-2xl bg-cardElevated hover:bg-cardHover border border-white/[0.06] text-left transition active:scale-[0.98]">
+            <div class="text-xs font-bold text-cyan-300">🏖 Відпустка</div>
+            <div class="text-[11px] text-zinc-400 mt-0.5">Позначка «В»</div>
+          </button>
+
+          <button onclick="applyEditorPreset('sick', 'Л')" class="preset-btn p-3 rounded-2xl bg-cardElevated hover:bg-cardHover border border-white/[0.06] text-left transition active:scale-[0.98]">
+            <div class="text-xs font-bold text-purple-300">🏥 Лікарняний</div>
+            <div class="text-[11px] text-zinc-400 mt-0.5">Позначка «Л»</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Custom Shift Type & Hours Fine-Tuning -->
+      <div class="bg-amoled rounded-2xl p-3.5 border border-white/[0.07] space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-zinc-300">Точне налаштування</span>
+          <button onclick="applyEditorPreset('clear', '')" class="text-xs font-semibold text-zinc-400 hover:text-rose-400 transition">⚪ Очистити</button>
+        </div>
+
+        <div class="grid grid-cols-5 gap-1.5">
+          <button id="typeChip-first" onclick="setEditorType('first')" class="type-chip py-2 rounded-xl text-[11px] font-bold bg-cardElevated text-zinc-300">1-ша</button>
+          <button id="typeChip-second" onclick="setEditorType('second')" class="type-chip py-2 rounded-xl text-[11px] font-bold bg-cardElevated text-zinc-300">2-га</button>
+          <button id="typeChip-full" onclick="setEditorType('full')" class="type-chip py-2 rounded-xl text-[11px] font-bold bg-cardElevated text-zinc-300">Повна</button>
+          <button id="typeChip-off" onclick="setEditorType('off')" class="type-chip py-2 rounded-xl text-[11px] font-bold bg-cardElevated text-zinc-300">Вих</button>
+          <button id="typeChip-special" onclick="setEditorType('special')" class="type-chip py-2 rounded-xl text-[11px] font-bold bg-cardElevated text-zinc-300">В / Л</button>
+        </div>
+
+        <div id="editorHoursRow" class="flex items-center justify-between gap-3">
+          <span class="text-xs text-zinc-400">Годин без обіду:</span>
+          <div class="flex items-center gap-1.5">
+            <button onclick="adjustEditorHours(-1)" class="w-9 h-9 rounded-xl bg-cardElevated font-bold text-base active:scale-90">−</button>
+            <input id="editorValueInput" type="text" value="9" class="w-16 h-9 rounded-xl bg-card text-center font-extrabold text-sm text-white border border-white/10 focus:outline-none focus:border-samsungBlue" />
+            <button onclick="adjustEditorHours(1)" class="w-9 h-9 rounded-xl bg-cardElevated font-bold text-base active:scale-90">+</button>
+          </div>
+        </div>
+
+        <div id="editorPreviewLine" class="text-xs font-medium text-samsungBlueLight bg-samsungBlue/10 rounded-xl px-3 py-2 text-center">
+          Попередній перегляд: 🟡 1 зміна (10:00–20:00, 9 год.)
+        </div>
+      </div>
+
+      <!-- Optional Daily Note Input -->
+      <div class="space-y-1">
+        <label class="text-xs font-semibold text-zinc-400">Примітка на цей день (спільна для всіх)</label>
+        <input id="editorDayNoteInput" type="text" placeholder="Напр.: Інвентаризація, поставка S-серії..." class="w-full bg-amoled border border-white/10 rounded-2xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-samsungBlue" />
+      </div>
+
+      <!-- Save Action -->
+      <button id="saveCellBtn" onclick="saveCellEdit()" class="w-full py-4 rounded-[22px] bg-samsungBlue hover:bg-blue-600 text-white font-bold text-sm shadow-lg shadow-samsungBlue/30 active:scale-[0.98] transition flex items-center justify-center gap-2">
+        <span>Зберегти в таблицю</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== ONE UI BOTTOM SHEET: PIN UNLOCK ==================== -->
+  <div id="pinModal" class="fixed inset-0 z-50 hidden">
+    <div onclick="closePinModal()" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <div class="absolute bottom-0 inset-x-0 max-w-md mx-auto bg-card rounded-t-[28px] border-t border-white/10 p-6 pb-8 space-y-4">
+      <div class="w-10 h-1 rounded-full bg-zinc-700 mx-auto -mt-2"></div>
+      <div class="text-center space-y-1">
+        <div class="w-12 h-12 rounded-2xl bg-samsungBlue/15 text-samsungBlueLight flex items-center justify-center mx-auto text-xl">🔐</div>
+        <h3 class="text-lg font-bold">Режим адміністратора</h3>
+        <p class="text-xs text-zinc-400">Введіть PIN-код, щоб редагувати графік змін</p>
+      </div>
+      <input id="pinUnlockInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••" class="w-full bg-amoled border border-white/15 rounded-2xl py-3.5 text-center text-2xl font-extrabold tracking-[0.5em] text-white focus:outline-none focus:border-samsungBlue" />
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="closePinModal()" class="py-3.5 rounded-2xl bg-cardElevated text-sm font-semibold text-zinc-300">Скасувати</button>
+        <button onclick="submitPinUnlock()" class="py-3.5 rounded-2xl bg-samsungBlue text-sm font-bold text-white">Розблокувати</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200">
+    <div id="toastInner" class="px-4 py-2.5 rounded-full bg-cardElevated/95 border border-white/15 shadow-2xl text-xs font-semibold text-white backdrop-blur-md flex items-center gap-2 whitespace-nowrap">
+      <span id="toastIcon">✅</span>
+      <span id="toastText">Збережено</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & DEFAULT CONFIGURATION
+    // =========================================================================
+    const DEFAULT_CONFIG = {
+      webAppUrl: 'https://script.google.com/macros/s/AKfycbwQxuUPInueZoOEedG1Yv5YI_LIzqK_z2ybfdL__dw152LXYd-r0mGtaLwdP_R--DKr/exec',
+      sheetName: 'Аркуш1',
+      normHours: 180,
+      lunchHours: 1,
+      colors: {
+        first: '#fff2cc',  // Бежевий / жовтий (1 зміна)
+        second: '#cfe2f3', // Синій (2 зміна)
+        full: '#d9ead3',   // Зелений (Повна зміна)
+        off: '#f4cccc'     // Червоний (Вихідний)
+      },
+      pinEnabled: false,
+      adminPin: '1234'
+    };
+
+    let config = loadConfig();
+    let isLiveSynced = false;
+    let isUnlocked = !config.pinEnabled;
+    let pendingActionAfterUnlock = null;
+
+    let activeTab = 'daily';
+    let selectedColIndex = 17; // Default to Dec 14 (colIndex 17 in A1:AL12 where col 4 = day 1)
+    let matrixViewMode = 'grid';
+    let selectedPersonRow = 6;
+
+    // Editor modal state
+    let editorState = {
+      rowIndex: 6,
+      colIndex: 17,
+      kind: 'first',
+      value: '9',
+      hexColor: '#fff2cc'
+    };
+
+    // Realistic Demo Dataset (matches A1:AL12 structure of December 2026)
+    let scheduleData = buildDemoDataset();
+
+    function loadConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('ses_schedule_config_v1') || 'null');
+        if (!saved) return { ...DEFAULT_CONFIG };
+        return {
+          ...DEFAULT_CONFIG,
+          ...saved,
+          colors: { ...DEFAULT_CONFIG.colors, ...(saved.colors || {}) }
+        };
+      } catch (e) {
+        return { ...DEFAULT_CONFIG };
+      }
+    }
+
+    function persistConfig() {
+      localStorage.setItem('ses_schedule_config_v1', JSON.stringify(config));
+    }
+
+    function buildDemoDataset() {
+      const dowNames = ['Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд', 'Пн']; // Dec 1, 2026 is Tuesday
+      const days = [];
+      for (let d = 1; d <= 31; d++) {
+        const colIndex = d + 3; // E=4 .. AI=34
+        days.push({
+          colIndex,
+          day: String(d),
+          dow: dowNames[(d - 1) % 7],
+          note: d === 14 ? 'Оновлення демо-зони Galaxy S' : (d === 25 ? 'Підготовка до новорічного промо' : '')
+        });
+      }
+
+      const team = [
+        { rowIndex: 6, name: 'Максим', role: 'Старший продавець' },
+        { rowIndex: 7, name: 'Олена', role: 'Консультант SES' },
+        { rowIndex: 8, name: 'Артем', role: 'Консультант SES' },
+        { rowIndex: 9, name: 'Дарина', role: 'Консультант SES' }
+      ];
+
+      // Pattern generator for realistic 4-person store coverage
+      const patterns = [
+        ['first', 'first', 'off', 'second', 'second', 'full', 'off'],
+        ['second', 'second', 'first', 'off', 'full', 'off', 'first'],
+        ['off', 'full', 'second', 'first', 'off', 'second', 'second'],
+        ['full', 'off', 'first', 'second', 'first', 'off', 'full']
+      ];
+
+      const employees = team.map((emp, idx) => {
+        const cells = {};
+        days.forEach((d, dayIdx) => {
+          const type = patterns[idx][(dayIdx + idx) % 7];
+          if (idx === 1 && d.day === '18') {
+            cells[d.colIndex] = { value: 'В', bg: '#ffffff' }; // Відпустка
+          } else if (idx === 2 && d.day === '21') {
+            cells[d.colIndex] = { value: 'Л', bg: '#ffffff' }; // Лікарняний
+          } else if (type === 'first') {
+            cells[d.colIndex] = { value: '9', bg: config.colors.first };
+          } else if (type === 'second') {
+            cells[d.colIndex] = { value: '9', bg: config.colors.second };
+          } else if (type === 'full') {
+            cells[d.colIndex] = { value: '10', bg: config.colors.full };
+          } else {
+            cells[d.colIndex] = { value: '', bg: config.colors.off };
+          }
+        });
+        return {
+          ...emp,
+          sheetTotalHours: '',
+          sheetOvertime: '',
+          cells
+        };
+      });
+
+      return {
+        sheetName: config.sheetName,
+        allSheets: ['Аркуш1', 'Січень 2027'],
+        normHours: config.normHours,
+        lunchHours: config.lunchHours,
+        days,
+        employees
+      };
+    }
+
+    // =========================================================================
+    // 2. SHIFT & COLOR PARSING LOGIC (1:1 MATCH WITH GOOGLE APPS SCRIPT)
+    // =========================================================================
+    function detectColorType(hexColor) {
+      const cleanHex = (hexColor || '').replace('#', '').toLowerCase();
+      if (!cleanHex || cleanHex === 'ffffff' || cleanHex === 'f8f9fa') return null;
+
+      const r = parseInt(cleanHex.substring(0, 2), 16);
+      const g = parseInt(cleanHex.substring(2, 4), 16);
+      const b = parseInt(cleanHex.substring(4, 6), 16);
+
+      if (r - g > 40 && r - b > 40) return 'red';     // Вихідний
+      if (g - r > 15 && g - b > 15) return 'green';   // Повна зміна
+      if (b - r > 20) return 'blue';                  // 2 зміна
+      if (r - b > 15) return 'beige';                 // 1 зміна
+      return null;
+    }
+
+    function formatHour(hourNum) {
+      const clamped = Math.max(10, Math.min(21, hourNum));
+      return `${String(clamped).padStart(2, '0')}:00`;
+    }
+
+    function getShiftTimeRange(shiftKind, hoursNum) {
+      if (!hoursNum || isNaN(hoursNum) || hoursNum <= 0) return '';
+      const lunch = Number(config.lunchHours) || 0;
+      const spanHours = hoursNum + lunch;
+
+      if (shiftKind === 'second') {
+        const startHour = Math.max(10, 21 - spanHours);
+        return `${formatHour(startHour)}–21:00`;
+      }
+      if (shiftKind === 'first' || shiftKind === 'full') {
+        const endHour = Math.min(21, 10 + spanHours);
+        return `10:00–${formatHour(endHour)}`;
+      }
+      return '';
+    }
+
+    function parseCellStatus(rawValue, hexColor) {
+      const val = (rawValue || '').trim().toUpperCase();
+      const colorType = detectColorType(hexColor);
+      const hoursNum = parseFloat(val);
+      const hasHours = !isNaN(hoursNum) && hoursNum > 0;
+
+      if (val === 'Л') {
+        return {
+          kind: 'sick',
+          icon: '🏥',
+          title: 'Лікарняний',
+          timeRange: 'Весь день',
+          shortBadge: '🏥 Лік',
+          hours: 0,
+          pillClass: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+          cellBg: 'bg-purple-500/20 text-purple-200 border-purple-500/40'
+        };
+      }
+
+      if (val === 'В') {
+        if (colorType === 'red') {
+          return {
+            kind: 'off',
+            icon: '🔴',
+            title: 'Вихідний',
+            timeRange: 'Відпочинок',
+            shortBadge: 'Вих',
+            hours: 0,
+            pillClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+            cellBg: 'bg-rose-500/20 text-rose-200 border-rose-500/35'
+          };
+        }
+        return {
+          kind: 'vacation',
+          icon: '🏖',
+          title: 'Відпустка',
+          timeRange: 'Оплачувана',
+          shortBadge: '🏖 В',
+          hours: 0,
+          pillClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+          cellBg: 'bg-cyan-500/20 text-cyan-200 border-cyan-500/35'
+        };
+      }
+
+      if (colorType === 'red') {
+        return {
+          kind: 'off',
+          icon: '🔴',
+          title: hasHours ? `Вихідний (${hoursNum} год.)` : 'Вихідний',
+          timeRange: 'Не на зміні',
+          shortBadge: hasHours ? `Вих ${hoursNum}` : 'Вих',
+          hours: 0,
+          pillClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+          cellBg: 'bg-rose-500/20 text-rose-200 border-rose-500/35'
+        };
+      }
+
+      if (colorType === 'blue') {
+        const timeRange = hasHours ? getShiftTimeRange('second', hoursNum) : 'до 21:00';
+        return {
+          kind: 'second',
+          icon: '🔵',
+          title: '2-га зміна',
+          timeRange: hasHours ? `${timeRange} (${hoursNum} год.)` : '2-га зміна',
+          shortBadge: hasHours ? `${hoursNum}г` : '2зм',
+          hours: hasHours ? hoursNum : 0,
+          pillClass: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
+          cellBg: 'bg-blue-500/25 text-blue-100 border-blue-400/40'
+        };
+      }
+
+      if (colorType === 'beige') {
+        const timeRange = hasHours ? getShiftTimeRange('first', hoursNum) : 'з 10:00';
+        return {
+          kind: 'first',
+          icon: '🟡',
+          title: '1-ша зміна',
+          timeRange: hasHours ? `${timeRange} (${hoursNum} год.)` : '1-ша зміна',
+          shortBadge: hasHours ? `${hoursNum}г` : '1зм',
+          hours: hasHours ? hoursNum : 0,
+          pillClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+          cellBg: 'bg-amber-500/25 text-amber-100 border-amber-400/40'
+        };
+      }
+
+      if (colorType === 'green') {
+        const timeRange = hasHours ? getShiftTimeRange('full', hoursNum) : '10:00–21:00';
+        return {
+          kind: 'full',
+          icon: '🟢',
+          title: 'Повна зміна',
+          timeRange: hasHours ? `${timeRange} (${hoursNum} год.)` : 'Повна зміна',
+          shortBadge: hasHours ? `${hoursNum}г` : 'Повн',
+          hours: hasHours ? hoursNum : 0,
+          pillClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+          cellBg: 'bg-emerald-500/25 text-emerald-100 border-emerald-400/40'
+        };
+      }
+
+      if (!val) {
+        return {
+          kind: 'empty',
+          icon: '⚪',
+          title: 'Не вказано',
+          timeRange: 'Натисни, щоб призначити',
+          shortBadge: '—',
+          hours: 0,
+          pillClass: 'bg-zinc-800/70 text-zinc-400 border-white/[0.06]',
+          cellBg: 'bg-zinc-900/80 text-zinc-500 border-white/[0.05]'
+        };
+      }
+
+      return {
+        kind: 'custom',
+        icon: '🟢',
+        title: `Зміна (${val} год.)`,
+        timeRange: `${val} год. без обіду`,
+        shortBadge: `${val}г`,
+        hours: hasHours ? hoursNum : 0,
+        pillClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        cellBg: 'bg-emerald-500/20 text-emerald-200 border-emerald-500/30'
+      };
+    }
+
+    // =========================================================================
+    // 3. GOOGLE SHEETS API SYNC (GET & POST)
+    // =========================================================================
+    async function syncFromGoogleSheet(showFeedback = false) {
+      const url = (config.webAppUrl || '').trim();
+      if (!url) {
+        updateSyncUI(false, 'Немає URL скрипта');
+        return;
+      }
+
+      const refreshIcon = document.getElementById('refreshIcon');
+      refreshIcon.classList.add('animate-spin');
+
+      try {
+        const endpoint = `${url}?action=getSchedule&sheet=${encodeURIComponent(config.sheetName)}&_t=${Date.now()}`;
+        const res = await fetch(endpoint, { method: 'GET' });
+        const data = await res.json();
+
+        if (data && data.ok && Array.isArray(data.days) && Array.isArray(data.employees)) {
+          scheduleData = data;
+          isLiveSynced = true;
+          if (data.normHours && !localStorage.getItem('ses_norm_overridden')) {
+            config.normHours = data.normHours;
+          }
+          updateSyncUI(true, 'Онлайн: Google Таблиця');
+          renderAll();
+          if (showFeedback) showToast('✅', 'Дані оновлено з Google Таблиці');
+        } else {
+          throw new Error(data.error || 'Скрипт ще не оновлено під веб-API');
+        }
+      } catch (err) {
+        isLiveSynced = false;
+        updateSyncUI(false, 'Демо-режим (оновіть Code.gs)');
+        if (showFeedback) {
+          showToast('🟠', 'Працює демо-режим. Оновіть Code.gs для синхронізації');
+        }
+      } finally {
+        refreshIcon.classList.remove('animate-spin');
+      }
+    }
+
+    function updateSyncUI(online, label) {
+      const pill = document.getElementById('syncStatusPill');
+      const dot = document.getElementById('syncDot');
+      const text = document.getElementById('syncStatusText');
+      const sheetBadge = document.getElementById('activeSheetBadge');
+
+      sheetBadge.textContent = config.sheetName;
+      text.textContent = label;
+
+      if (online) {
+        pill.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 active:scale-95 transition';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+      } else {
+        pill.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25 active:scale-95 transition';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+      }
+    }
+
+    async function postUpdateToSheet(payload) {
+      const url = (config.webAppUrl || '').trim();
+      if (!url || !isLiveSynced) return { ok: false, offline: true };
+
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            source: 'webapp',
+            sheetName: config.sheetName,
+            ...payload
+          })
+        });
+        return await res.json();
+      } catch (err) {
+        return { ok: false, error: err.toString() };
+      }
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & DAY SELECTION
+    // =========================================================================
+    function switchTab(tabId) {
+      activeTab = tabId;
+      ['daily', 'matrix', 'totals', 'settings'].forEach(id => {
+        const sec = document.getElementById(`tab-${id}`);
+        const nav = document.getElementById(`nav-${id}`);
+        if (id === tabId) {
+          sec.classList.remove('hidden');
+          nav.classList.remove('text-zinc-400', 'font-medium');
+          nav.classList.add('text-samsungBlueLight', 'font-bold');
+        } else {
+          sec.classList.add('hidden');
+          nav.classList.remove('text-samsungBlueLight', 'font-bold');
+          nav.classList.add('text-zinc-400', 'font-medium');
+        }
+      });
+
+      if (tabId === 'settings') populateSettingsUI();
+      if (tabId === 'totals') renderTotalsView();
+      if (tabId === 'matrix') renderMatrixView();
+    }
+
+    function initDefaultTodayColumn() {
+      const todayDay = String(new Date().getDate());
+      const found = scheduleData.days.find(d => d.day === todayDay);
+      if (found) {
+        selectedColIndex = found.colIndex;
+      } else if (scheduleData.days.length > 0) {
+        selectedColIndex = scheduleData.days[0].colIndex;
+      }
+    }
+
+    function selectRelativeDay(offset) {
+      const target = new Date();
+      target.setDate(target.getDate() + offset);
+      const dayStr = String(target.getDate());
+      const found = scheduleData.days.find(d => d.day === dayStr);
+      if (found) {
+        selectedColIndex = found.colIndex;
+        renderDailyView();
+        scrollDateStripToSelected();
+      } else {
+        showToast('⚠️', `Дату ${dayStr} не знайдено у цьому аркуші`);
+      }
+    }
+
+    function stepDay(delta) {
+      const idx = scheduleData.days.findIndex(d => d.colIndex === selectedColIndex);
+      if (idx === -1) return;
+      const nextIdx = Math.max(0, Math.min(scheduleData.days.length - 1, idx + delta));
+      selectedColIndex = scheduleData.days[nextIdx].colIndex;
+      renderDailyView();
+      scrollDateStripToSelected();
+    }
+
+    function selectDayCol(colIndex) {
+      selectedColIndex = colIndex;
+      renderDailyView();
+    }
+
+    function scrollDateStripToSelected() {
+      const activeChip = document.getElementById(`day-chip-${selectedColIndex}`);
+      if (activeChip) {
+        activeChip.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+    }
+
+    // =========================================================================
+    // 5. RENDERING: TAB 1 (DAILY VIEW)
+    // =========================================================================
+    function renderDailyView() {
+      const dayObj = scheduleData.days.find(d => d.colIndex === selectedColIndex) || scheduleData.days[0];
+      if (!dayObj) return;
+
+      const todayStr = String(new Date().getDate());
+      const tomorrowDate = new Date();
+      tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+      const tomorrowStr = String(tomorrowDate.getDate());
+
+      // Update Today/Tomorrow toggle highlight
+      const btnToday = document.getElementById('btnToday');
+      const btnTomorrow = document.getElementById('btnTomorrow');
+      btnToday.className = dayObj.day === todayStr
+        ? 'px-3.5 py-2 rounded-xl text-xs font-bold transition bg-samsungBlue text-white shadow-sm'
+        : 'px-3.5 py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white transition';
+      btnTomorrow.className = dayObj.day === tomorrowStr
+        ? 'px-3.5 py-2 rounded-xl text-xs font-bold transition bg-samsungBlue text-white shadow-sm'
+        : 'px-3.5 py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white transition';
+
+      document.getElementById('selectedDateTitle').textContent = `${dayObj.day} число`;
+      document.getElementById('selectedDateDow').textContent = dayObj.dow || 'День';
+
+      // Render horizontal strip
+      const strip = document.getElementById('dateStrip');
+      strip.innerHTML = scheduleData.days.map(d => {
+        const isSelected = d.colIndex === selectedColIndex;
+        const isWeekend = ['сб', 'нд'].includes((d.dow || '').toLowerCase());
+        return `
+          <button id="day-chip-${d.colIndex}" onclick="selectDayCol(${d.colIndex})"
+            class="shrink-0 w-11 py-2 rounded-2xl flex flex-col items-center justify-center border transition active:scale-95 ${
+              isSelected
+                ? 'bg-samsungBlue border-samsungBlue text-white font-extrabold shadow-md shadow-samsungBlue/25'
+                : 'bg-amoled border-white/[0.06] text-zinc-300 hover:border-white/20'
+            }">
+            <span class="text-[10px] uppercase ${isSelected ? 'text-blue-100' : (isWeekend ? 'text-rose-400' : 'text-zinc-500')}">${d.dow || ''}</span>
+            <span class="text-sm font-bold mt-0.5">${d.day}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Daily Note
+      const noteEl = document.getElementById('dailyNoteText');
+      if (dayObj.note) {
+        noteEl.textContent = dayObj.note;
+        noteEl.className = 'text-sm font-semibold text-white truncate';
+      } else {
+        noteEl.textContent = 'Немає приміток (натисни, щоб додати)';
+        noteEl.className = 'text-xs font-medium text-zinc-400 truncate';
+      }
+
+      // Summary counters & Employee cards
+      let workingCount = 0;
+      let offCount = 0;
+      let totalDayHours = 0;
+
+      const cardsHtml = scheduleData.employees.map(emp => {
+        const cell = emp.cells[dayObj.colIndex] || { value: '', bg: '#ffffff' };
+        const status = parseCellStatus(cell.value, cell.bg);
+
+        if (['first', 'second', 'full', 'custom'].includes(status.kind)) {
+          workingCount++;
+          totalDayHours += status.hours;
+        } else {
+          offCount++;
+        }
+
+        return `
+          <div onclick="requestOpenCellEditor(${emp.rowIndex}, ${dayObj.colIndex})"
+            class="bg-card hover:bg-cardElevated/70 rounded-[24px] p-4 border border-white/[0.06] flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-11 h-11 rounded-2xl bg-cardElevated border border-white/[0.07] flex items-center justify-center text-base font-extrabold text-white shrink-0">
+                ${emp.name.slice(0, 2).toUpperCase()}
+              </div>
+              <div class="min-w-0">
+                <div class="text-base font-bold text-white truncate">${emp.name}</div>
+                <div class="text-xs text-zinc-400 truncate">${emp.role || 'Консультант'}</div>
+              </div>
+            </div>
+
+            <div class="text-right shrink-0">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl border text-xs font-bold ${status.pillClass}">
+                <span>${status.icon}</span>
+                <span>${status.title}</span>
+              </span>
+              <div class="text-[11px] font-medium text-zinc-400 mt-1 pr-1">${status.timeRange}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('dailyEmployeesList').innerHTML = cardsHtml;
+
+      document.getElementById('dailySummaryBar').innerHTML = `
+        <div class="bg-card rounded-2xl p-3 border border-white/[0.06] text-center">
+          <div class="text-[11px] text-zinc-400">На зміні</div>
+          <div class="text-base font-extrabold text-emerald-400 mt-0.5">${workingCount} чол.</div>
+        </div>
+        <div class="bg-card rounded-2xl p-3 border border-white/[0.06] text-center">
+          <div class="text-[11px] text-zinc-400">Вихідні / Відп.</div>
+          <div class="text-base font-extrabold text-rose-400 mt-0.5">${offCount} чол.</div>
+        </div>
+        <div class="bg-card rounded-2xl p-3 border border-white/[0.06] text-center">
+          <div class="text-[11px] text-zinc-400">Сума годин</div>
+          <div class="text-base font-extrabold text-samsungBlueLight mt-0.5">${totalDayHours} год.</div>
+        </div>
+      `;
+    }
+
+    function copyDailyScheduleToClipboard() {
+      const dayObj = scheduleData.days.find(d => d.colIndex === selectedColIndex) || scheduleData.days[0];
+      if (!dayObj) return;
+
+      let lines = [`📅 Графік на ${dayObj.day} число (${dayObj.dow}):`];
+      if (dayObj.note) lines.push(`📌 ${dayObj.note}`);
+      lines.push('');
+
+      scheduleData.employees.forEach(emp => {
+        const cell = emp.cells[dayObj.colIndex] || { value: '', bg: '#ffffff' };
+        const st = parseCellStatus(cell.value, cell.bg);
+        lines.push(`${st.icon} ${emp.name} — ${st.title} (${st.timeRange})`);
+      });
+
+      const textArea = document.createElement('textarea');
+      textArea.value = lines.join('\n');
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+
+      showToast('📋', 'Графік на день скопійовано!');
+    }
+
+    // =========================================================================
+    // 6. RENDERING: TAB 2 (FULL MONTH MATRIX & PER-PERSON VIEW)
+    // =========================================================================
+    function setMatrixViewMode(mode) {
+      matrixViewMode = mode;
+      const gridBtn = document.getElementById('matrixModeGridBtn');
+      const personBtn = document.getElementById('matrixModePersonBtn');
+      const gridBox = document.getElementById('matrixGridContainer');
+      const personBox = document.getElementById('matrixPersonContainer');
+
+      if (mode === 'grid') {
+        gridBtn.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-samsungBlue text-white transition';
+        personBtn.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-semibold text-zinc-400 transition';
+        gridBox.classList.remove('hidden');
+        personBox.classList.add('hidden');
+      } else {
+        personBtn.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-samsungBlue text-white transition';
+        gridBtn.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-semibold text-zinc-400 transition';
+        personBox.classList.remove('hidden');
+        gridBox.classList.add('hidden');
+      }
+      renderMatrixView();
+    }
+
+    function renderMatrixView() {
+      if (matrixViewMode === 'grid') {
+        renderMatrixTable();
+      } else {
+        renderPersonCalendar();
+      }
+    }
+
+    function renderMatrixTable() {
+      const table = document.getElementById('scheduleMatrixTable');
+      const headCells = scheduleData.days.map(d => {
+        const isSelected = d.colIndex === selectedColIndex;
+        const isWeekend = ['сб', 'нд'].includes((d.dow || '').toLowerCase());
+        return `
+          <th class="p-1.5 text-center border-b border-white/[0.06] min-w-[44px] ${isSelected ? 'bg-samsungBlue/20' : 'bg-cardElevated'}">
+            <div class="text-[10px] font-medium ${isWeekend ? 'text-rose-400' : 'text-zinc-400'}">${d.dow}</div>
+            <div class="text-xs font-extrabold ${isSelected ? 'text-samsungBlueLight' : 'text-white'}">${d.day}</div>
+          </th>
+        `;
+      }).join('');
+
+      const bodyRows = scheduleData.employees.map(emp => {
+        const rowCells = scheduleData.days.map(d => {
+          const cell = emp.cells[d.colIndex] || { value: '', bg: '#ffffff' };
+          const st = parseCellStatus(cell.value, cell.bg);
+          return `
+            <td onclick="requestOpenCellEditor(${emp.rowIndex}, ${d.colIndex})"
+              class="p-1 border-b border-white/[0.04] text-center cursor-pointer active:scale-90 transition">
+              <div class="h-9 rounded-xl border flex items-center justify-center text-[11px] font-bold ${st.cellBg}">
+                ${st.shortBadge}
+              </div>
+            </td>
+          `;
+        }).join('');
+
+        return `
+          <tr>
+            <td class="sticky-col px-3 py-2 border-b border-r border-white/[0.06] min-w-[104px] max-w-[116px]">
+              <div class="text-xs font-bold text-white truncate">${emp.name}</div>
+              <div class="text-[10px] text-zinc-500 truncate">${emp.role || ''}</div>
+            </td>
+            ${rowCells}
+          </tr>
+        `;
+      }).join('');
+
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th class="sticky-col-header px-3 py-2.5 text-left text-xs font-bold text-zinc-300 border-b border-r border-white/[0.06]">Працівник</th>
+            ${headCells}
+          </tr>
+        </thead>
+        <tbody>${bodyRows}</tbody>
+      `;
+    }
+
+    function renderPersonCalendar() {
+      const pills = document.getElementById('personSelectorPills');
+      pills.innerHTML = scheduleData.employees.map(emp => {
+        const active = emp.rowIndex === selectedPersonRow;
+        return `
+          <button onclick="selectedPersonRow = ${emp.rowIndex}; renderPersonCalendar();"
+            class="px-4 py-2.5 rounded-2xl text-xs font-bold shrink-0 border transition ${
+              active
+                ? 'bg-samsungBlue border-samsungBlue text-white shadow-md shadow-samsungBlue/20'
+                : 'bg-card border-white/[0.06] text-zinc-300'
+            }">
+            👤 ${emp.name}
+          </button>
+        `;
+      }).join('');
+
+      const emp = scheduleData.employees.find(e => e.rowIndex === selectedPersonRow) || scheduleData.employees[0];
+      if (!emp) return;
+
+      const stats = computeEmployeeStats(emp);
+      const dayCards = scheduleData.days.map(d => {
+        const cell = emp.cells[d.colIndex] || { value: '', bg: '#ffffff' };
+        const st = parseCellStatus(cell.value, cell.bg);
+        return `
+          <button onclick="requestOpenCellEditor(${emp.rowIndex}, ${d.colIndex})"
+            class="p-2.5 rounded-2xl border text-left flex flex-col justify-between min-h-[68px] active:scale-95 transition ${st.cellBg}">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-xs font-extrabold">${d.day}</span>
+              <span class="text-[10px] opacity-75 uppercase">${d.dow}</span>
+            </div>
+            <div class="text-[11px] font-bold mt-1.5 truncate">${st.icon} ${st.shortBadge}</div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('personCalendarCard').innerHTML = `
+        <div class="flex items-center justify-between border-b border-white/[0.06] pb-3">
+          <div>
+            <div class="text-base font-extrabold text-white">${emp.name}</div>
+            <div class="text-xs text-zinc-400">${emp.role || 'Консультант'}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-sm font-extrabold text-samsungBlueLight">${stats.totalHours} год.</div>
+            <div class="text-[11px] font-semibold ${stats.overtime >= 0 ? 'text-emerald-400' : 'text-amber-400'}">
+              ${stats.overtime >= 0 ? '+' : ''}${stats.overtime} год. до норми
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-4 sm:grid-cols-7 gap-2 pt-1">
+          ${dayCards}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. RENDERING: TAB 3 (TOTALS & OVERTIME DASHBOARD)
+    // =========================================================================
+    function computeEmployeeStats(emp) {
+      let totalHours = 0;
+      let firstCount = 0;
+      let secondCount = 0;
+      let fullCount = 0;
+      let offCount = 0;
+      let specialCount = 0;
+
+      scheduleData.days.forEach(d => {
+        const cell = emp.cells[d.colIndex] || { value: '', bg: '#ffffff' };
+        const st = parseCellStatus(cell.value, cell.bg);
+        totalHours += st.hours;
+
+        if (st.kind === 'first') firstCount++;
+        else if (st.kind === 'second') secondCount++;
+        else if (st.kind === 'full' || st.kind === 'custom') fullCount++;
+        else if (st.kind === 'off') offCount++;
+        else if (st.kind === 'vacation' || st.kind === 'sick') specialCount++;
+      });
+
+      const norm = Number(config.normHours) || 180;
+      const overtime = Math.round((totalHours - norm) * 10) / 10;
+      const pct = Math.min(100, Math.round((totalHours / norm) * 100));
+
+      return { totalHours, overtime, pct, firstCount, secondCount, fullCount, offCount, specialCount };
+    }
+
+    function renderTotalsView() {
+      document.getElementById('totalsNormDisplay').textContent = config.normHours;
+      document.getElementById('totalsLunchDisplay').textContent = config.lunchHours;
+
+      const html = scheduleData.employees.map(emp => {
+        const st = computeEmployeeStats(emp);
+        const overtimeSign = st.overtime > 0 ? `+${st.overtime}` : `${st.overtime}`;
+        const badgeClass = st.overtime > 0
+          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+          : (st.overtime === 0 ? 'bg-blue-500/15 text-blue-300 border-blue-500/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/30');
+
+        return `
+          <div class="bg-card rounded-[24px] p-4 border border-white/[0.06] space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <div class="text-base font-extrabold text-white">${emp.name}</div>
+                <div class="text-xs text-zinc-400">${emp.role || 'Консультант'}</div>
+              </div>
+              <div class="text-right">
+                <div class="text-lg font-extrabold text-white">${st.totalHours} <span class="text-xs font-medium text-zinc-400">/ ${config.normHours} год</span></div>
+                <span class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeClass}">
+                  ${overtimeSign} год.
+                </span>
+              </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-2.5 bg-amoled rounded-full overflow-hidden border border-white/[0.05]">
+              <div class="h-full rounded-full bg-gradient-to-r from-samsungBlue to-emerald-400 transition-all duration-300" style="width: ${st.pct}%"></div>
+            </div>
+
+            <!-- Shift Breakdown Chips -->
+            <div class="grid grid-cols-4 gap-1.5 pt-1 text-center">
+              <div class="bg-amoled rounded-xl py-2 px-1 border border-white/[0.04]">
+                <div class="text-[10px] text-amber-300 font-semibold">🟡 1-ша</div>
+                <div class="text-xs font-extrabold text-white mt-0.5">${st.firstCount}</div>
+              </div>
+              <div class="bg-amoled rounded-xl py-2 px-1 border border-white/[0.04]">
+                <div class="text-[10px] text-blue-400 font-semibold">🔵 2-га</div>
+                <div class="text-xs font-extrabold text-white mt-0.5">${st.secondCount}</div>
+              </div>
+              <div class="bg-amoled rounded-xl py-2 px-1 border border-white/[0.04]">
+                <div class="text-[10px] text-emerald-400 font-semibold">🟢 Повна</div>
+                <div class="text-xs font-extrabold text-white mt-0.5">${st.fullCount}</div>
+              </div>
+              <div class="bg-amoled rounded-xl py-2 px-1 border border-white/[0.04]">
+                <div class="text-[10px] text-rose-400 font-semibold">🔴 Вих/Інше</div>
+                <div class="text-xs font-extrabold text-white mt-0.5">${st.offCount + st.specialCount}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('totalsCardsContainer').innerHTML = html;
+    }
+
+    // =========================================================================
+    // 8. CELL EDITOR BOTTOM SHEET & ADMIN PIN LOCK
+    // =========================================================================
+    function updateLockHeaderUI() {
+      const icon = document.getElementById('lockIcon');
+      const label = document.getElementById('lockLabel');
+      if (!config.pinEnabled || isUnlocked) {
+        icon.textContent = '🔓';
+        label.textContent = 'Редагування';
+      } else {
+        icon.textContent = '🔒';
+        label.textContent = 'Заблоковано';
+      }
+    }
+
+    function handleLockButtonClick() {
+      if (!config.pinEnabled) {
+        showToast('ℹ️', 'PIN-захист вимкнено в налаштуваннях');
+        return;
+      }
+      if (isUnlocked) {
+        isUnlocked = false;
+        updateLockHeaderUI();
+        showToast('🔒', 'Редагування заблоковано');
+      } else {
+        openPinModal(null);
+      }
+    }
+
+    function openPinModal(callbackAfterUnlock) {
+      pendingActionAfterUnlock = callbackAfterUnlock;
+      document.getElementById('pinUnlockInput').value = '';
+      document.getElementById('pinModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('pinUnlockInput').focus(), 100);
+    }
+
+    function closePinModal() {
+      document.getElementById('pinModal').classList.add('hidden');
+      pendingActionAfterUnlock = null;
+    }
+
+    function submitPinUnlock() {
+      const entered = document.getElementById('pinUnlockInput').value.trim();
+      if (entered === String(config.adminPin)) {
+        isUnlocked = true;
+        updateLockHeaderUI();
+        const cb = pendingActionAfterUnlock;
+        closePinModal();
+        showToast('🔓', 'Доступ до редагування відкрито');
+        if (typeof cb === 'function') cb();
+      } else {
+        showToast('❌', 'Невірний PIN-код');
+      }
+    }
+
+    function requestOpenCellEditor(rowIndex, colIndex) {
+      if (config.pinEnabled && !isUnlocked) {
+        openPinModal(() => openCellEditor(rowIndex, colIndex));
+        return;
+      }
+      openCellEditor(rowIndex, colIndex);
+    }
+
+    function openNoteEditor() {
+      const firstEmp = scheduleData.employees[0];
+      if (!firstEmp) return;
+      requestOpenCellEditor(firstEmp.rowIndex, selectedColIndex);
+      setTimeout(() => document.getElementById('editorDayNoteInput').focus(), 150);
+    }
+
+    function openCellEditor(rowIndex, colIndex) {
+      const emp = scheduleData.employees.find(e => e.rowIndex === rowIndex);
+      const dayObj = scheduleData.days.find(d => d.colIndex === colIndex);
+      if (!emp || !dayObj) return;
+
+      const cell = emp.cells[colIndex] || { value: '', bg: '#ffffff' };
+      const status = parseCellStatus(cell.value, cell.bg);
+
+      editorState = {
+        rowIndex,
+        colIndex,
+        kind: ['first', 'second', 'full', 'off'].includes(status.kind)
+          ? status.kind
+          : (['vacation', 'sick'].includes(status.kind) ? 'special' : 'first'),
+        value: cell.value || (status.kind === 'off' ? '' : '9'),
+        hexColor: cell.bg || config.colors.first
+      };
+
+      document.getElementById('editorDateSubtitle').textContent = `${dayObj.day} число · ${dayObj.dow || ''}`;
+      document.getElementById('editorEmployeeTitle').textContent = emp.name;
+      document.getElementById('editorCurrentBadge').textContent = `Зараз: ${status.icon} ${status.title} (${status.timeRange})`;
+      document.getElementById('editorDayNoteInput').value = dayObj.note || '';
+      document.getElementById('editorValueInput').value = editorState.value;
+
+      syncEditorControlsUI();
+      document.getElementById('cellEditorModal').classList.remove('hidden');
+    }
+
+    function closeCellEditor() {
+      document.getElementById('cellEditorModal').classList.add('hidden');
+    }
+
+    function applyEditorPreset(presetType, presetVal) {
+      if (presetType === 'first') {
+        editorState.kind = 'first';
+        editorState.value = String(presetVal);
+        editorState.hexColor = config.colors.first;
+      } else if (presetType === 'second') {
+        editorState.kind = 'second';
+        editorState.value = String(presetVal);
+        editorState.hexColor = config.colors.second;
+      } else if (presetType === 'full') {
+        editorState.kind = 'full';
+        editorState.value = String(presetVal);
+        editorState.hexColor = config.colors.full;
+      } else if (presetType === 'off') {
+        editorState.kind = 'off';
+        editorState.value = '';
+        editorState.hexColor = config.colors.off;
+      } else if (presetType === 'vacation' || presetType === 'sick') {
+        editorState.kind = 'special';
+        editorState.value = presetVal;
+        editorState.hexColor = '#ffffff';
+      } else if (presetType === 'clear') {
+        editorState.kind = 'special';
+        editorState.value = '';
+        editorState.hexColor = '#ffffff';
+      }
+
+      document.getElementById('editorValueInput').value = editorState.value;
+      syncEditorControlsUI();
+    }
+
+    function setEditorType(kind) {
+      editorState.kind = kind;
+      if (kind === 'first') {
+        editorState.hexColor = config.colors.first;
+        if (!editorState.value || isNaN(Number(editorState.value))) editorState.value = '9';
+      } else if (kind === 'second') {
+        editorState.hexColor = config.colors.second;
+        if (!editorState.value || isNaN(Number(editorState.value))) editorState.value = '9';
+      } else if (kind === 'full') {
+        editorState.hexColor = config.colors.full;
+        if (!editorState.value || isNaN(Number(editorState.value))) editorState.value = '10';
+      } else if (kind === 'off') {
+        editorState.hexColor = config.colors.off;
+        editorState.value = '';
+      } else if (kind === 'special') {
+        editorState.hexColor = '#ffffff';
+        if (!['В', 'Л', ''].includes(editorState.value.toUpperCase())) editorState.value = 'В';
+      }
+      document.getElementById('editorValueInput').value = editorState.value;
+      syncEditorControlsUI();
+    }
+
+    function adjustEditorHours(delta) {
+      const input = document.getElementById('editorValueInput');
+      const cur = parseFloat(input.value) || 8;
+      const next = Math.max(1, Math.min(12, cur + delta));
+      input.value = String(next);
+      editorState.value = String(next);
+      syncEditorControlsUI();
+    }
+
+    document.getElementById('editorValueInput').addEventListener('input', (e) => {
+      editorState.value = e.target.value.trim();
+      syncEditorControlsUI();
+    });
+
+    function syncEditorControlsUI() {
+      ['first', 'second', 'full', 'off', 'special'].forEach(k => {
+        const chip = document.getElementById(`typeChip-${k}`);
+        if (k === editorState.kind) {
+          chip.className = 'type-chip py-2 rounded-xl text-[11px] font-bold bg-samsungBlue text-white';
+        } else {
+          chip.className = 'type-chip py-2 rounded-xl text-[11px] font-bold bg-cardElevated text-zinc-400';
+        }
+      });
+
+      const previewStatus = parseCellStatus(editorState.value, editorState.hexColor);
+      document.getElementById('editorPreviewLine').textContent =
+        `Буде збережено: ${previewStatus.icon} ${previewStatus.title} — ${previewStatus.timeRange}`;
+    }
+
+    async function saveCellEdit() {
+      const emp = scheduleData.employees.find(e => e.rowIndex === editorState.rowIndex);
+      const dayObj = scheduleData.days.find(d => d.colIndex === editorState.colIndex);
+      if (!emp || !dayObj) return;
+
+      const newVal = document.getElementById('editorValueInput').value.trim();
+      const newNote = document.getElementById('editorDayNoteInput').value.trim();
+      const newBg = editorState.hexColor;
+
+      // Optimistic local update
+      emp.cells[editorState.colIndex] = { value: newVal, bg: newBg };
+      dayObj.note = newNote;
+
+      closeCellEditor();
+      renderAll();
+
+      if (isLiveSynced) {
+        showToast('⏳', 'Зберігаємо в Google Таблицю...');
+        const res = await postUpdateToSheet({
+          action: 'updateCell',
+          rowIndex: editorState.rowIndex,
+          colIndex: editorState.colIndex,
+          value: newVal,
+          hexColor: newBg,
+          note: newNote
+        });
+
+        if (res && res.ok) {
+          showToast('✅', `Збережено в таблицю (${emp.name}, ${dayObj.day} число)`);
+        } else {
+          showToast('⚠️', 'Збережено локально (перевірте доступ скрипта)');
+        }
+      } else {
+        showToast('✅', 'Оновлено локально (демо-режим)');
+      }
+    }
+
+    // =========================================================================
+    // 9. SETTINGS UI & PERSISTENCE
+    // =========================================================================
+    function populateSettingsUI() {
+      document.getElementById('cfgWebAppUrl').value = config.webAppUrl;
+      document.getElementById('cfgSheetName').value = config.sheetName;
+      document.getElementById('cfgNormHours').value = config.normHours;
+      document.getElementById('cfgLunchHours').value = config.lunchHours;
+
+      document.getElementById('cfgColorFirst').value = config.colors.first;
+      document.getElementById('cfgColorSecond').value = config.colors.second;
+      document.getElementById('cfgColorFull').value = config.colors.full;
+      document.getElementById('cfgColorOff').value = config.colors.off;
+
+      document.getElementById('hexLabelFirst').textContent = config.colors.first;
+      document.getElementById('hexLabelSecond').textContent = config.colors.second;
+      document.getElementById('hexLabelFull').textContent = config.colors.full;
+      document.getElementById('hexLabelOff').textContent = config.colors.off;
+
+      document.getElementById('cfgPinEnabled').checked = config.pinEnabled;
+      document.getElementById('cfgAdminPin').value = config.adminPin;
+
+      // Render quick sheet selector chips if available from API
+      const chipsBox = document.getElementById('availableSheetsChips');
+      const sheets = scheduleData.allSheets || [];
+      chipsBox.innerHTML = sheets.map(name => `
+        <button type="button" onclick="document.getElementById('cfgSheetName').value='${name}'"
+          class="text-[11px] px-2.5 py-1 rounded-lg bg-cardElevated hover:bg-samsungBlue/20 text-zinc-300 border border-white/[0.06] transition">
+          ${name}
+        </button>
+      `).join('');
+    }
+
+    ['First', 'Second', 'Full', 'Off'].forEach(key => {
+      const inp = document.getElementById(`cfgColor${key}`);
+      inp.addEventListener('input', (e) => {
+        document.getElementById(`hexLabel${key}`).textContent = e.target.value;
+      });
+    });
+
+    async function saveSettingsFromUI() {
+      config.webAppUrl = document.getElementById('cfgWebAppUrl').value.trim();
+      config.sheetName = document.getElementById('cfgSheetName').value.trim() || 'Аркуш1';
+      config.normHours = parseFloat(document.getElementById('cfgNormHours').value) || 180;
+      config.lunchHours = parseFloat(document.getElementById('cfgLunchHours').value) || 0;
+
+      config.colors = {
+        first: document.getElementById('cfgColorFirst').value,
+        second: document.getElementById('cfgColorSecond').value,
+        full: document.getElementById('cfgColorFull').value,
+        off: document.getElementById('cfgColorOff').value
+      };
+
+      config.pinEnabled = document.getElementById('cfgPinEnabled').checked;
+      config.adminPin = document.getElementById('cfgAdminPin').value.trim() || '1234';
+      isUnlocked = !config.pinEnabled;
+
+      localStorage.setItem('ses_norm_overridden', '1');
+      persistConfig();
+      updateLockHeaderUI();
+
+      if (isLiveSynced) {
+        await postUpdateToSheet({ action: 'updateNorm', normHours: config.normHours });
+      }
+
+      await syncFromGoogleSheet(false);
+      renderAll();
+      showToast('✅', 'Налаштування збережено');
+      switchTab('daily');
+    }
+
+    // =========================================================================
+    // 10. TOAST HELPER & INITIALIZATION
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(icon, text) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastText').textContent = text;
+      el.classList.remove('opacity-0', '-translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', '-translate-y-2');
+      }, 2600);
+    }
+
+    function renderAll() {
+      renderDailyView();
+      if (activeTab === 'matrix') renderMatrixView();
+      if (activeTab === 'totals') renderTotalsView();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateLockHeaderUI();
+      initDefaultTodayColumn();
+      renderAll();
+      setTimeout(scrollDateStripToSelected, 100);
+      syncFromGoogleSheet(false);
+    });
+  </script>
+</body>
+</html>
